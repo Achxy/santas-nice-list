@@ -1,0 +1,42 @@
+.lean-mark {
+  display: inline-flex; align-items: center; gap: 7px; color: var(--salt-content-primary-foreground);
+  font: 650 13px/1.2 "Open Sans", sans-serif;
+}
+/* Keep the transparent Lean mark legible on both card and page surfaces. */
+:is(.lean-mark, .draw-flow, .tsec-title, .service-flow) img[src$="/lean.svg"] { filter: brightness(.82); }
+[data-mode=dark] :is(.lean-mark, .draw-flow, .tsec-title, .service-flow) img[src$="/lean.svg"] { filter: brightness(1.65) saturate(.75); }
+.draw-flow { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+.draw-flow li { display: grid; grid-template-columns: 58px minmax(0, 1fr) 22px; align-items: center; gap: 14px; position: relative; }
+.draw-flow li:not(:last-child)::after {
+  content: ""; position: absolute; left: 28px; top: calc(50% + 24px); height: calc(100% - 26px);
+  border-left: 2px dotted var(--salt-separable-primary-borderColor);
+}
+.draw-flow img { width: 38px; height: 38px; object-fit: contain; justify-self: center; }
+.draw-flow img[src$="lean.svg"] { width: 58px; }
+.draw-flow strong { font: 650 16px/1.4 "Open Sans", sans-serif; }
+.draw-flow div span { display: block; color: var(--salt-content-secondary-foreground); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.flow-status { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: bold; background: var(--salt-container-secondary-background); }
+.draw-flow [data-state=Complete] .flow-status { background: #097855; color: white; }
+.draw-flow [data-state=Running] .flow-status { background: var(--fx-gold); color: #332509; }
+.draw-flow [data-state=Stopped] .flow-status { background: var(--fx-red); color: white; }
+.pv-person img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.preview .pv-deny { margin: 12px 0 0; overflow-wrap: anywhere; }
+.peek-caption {
+  display: grid; grid-template-columns: 27% 16% 1fr; align-items: center;
+  gap: 2%; margin: 18px auto 0; max-width: 505px; container-type: inline-size;
+}
+.peek-caption .shy-deer, .peek-caption svg { width: 100%; }
+.peek-caption svg { color: var(--salt-content-secondary-foreground); }
+.peek-caption strong { display: block; font: 400 clamp(14px, 3.55cqw, 18px)/1.6 "Homemade Apple", cursive; word-spacing: .17em; color: var(--fx-red); rotate: -2deg; }
+[data-mode=dark] .peek-caption strong { color: #ffa69a; }
+.peek-caption p { margin: 5px 0 0; font: 14px/1.5 "Open Sans", sans-serif; }
+@container (max-width: 400px) {
+  .peek-caption p { font-size: 13px; }
+  .peek-caption svg { align-self:center; }
+}
+@media (max-width: 540px) {
+  .draw-flow li { gap: 8px; }
+  .draw-flow div span { font-size: 13px; }
+  .pv-person img { width: 32px; height: 32px; }
+  .pv-card.saltCard { padding: 14px; }
+}

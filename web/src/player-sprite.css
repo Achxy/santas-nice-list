@@ -1,0 +1,57 @@
+.player-sprite {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+}
+.player-sprite canvas {
+  display: block;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-sprite canvas {
+    animation:
+      villager-blink 4.7s steps(1) var(--player-offset) infinite,
+      villager-breathe 3.2s steps(1) var(--player-offset) infinite;
+  }
+  .player-sprite-active canvas {
+    animation:
+      villager-blink 3.9s steps(1) var(--player-offset) infinite,
+      villager-hop 0.45s steps(3) both;
+  }
+}
+@keyframes villager-blink {
+  0%,
+  97% {
+    transform: translateX(0);
+  }
+  94% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes villager-breathe {
+  0%,
+  65% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 1px;
+  }
+}
+@keyframes villager-hop {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -2px;
+  }
+  70% {
+    translate: 0 1px;
+  }
+}

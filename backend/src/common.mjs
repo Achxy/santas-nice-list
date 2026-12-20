@@ -9,7 +9,7 @@ const avp = new VerifiedPermissionsClient({});
 export const TABLE = process.env.TABLE;
 
 export async function getGroup(id) {
-  const r = await ddb.send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: "pk = :p", ExpressionAttributeValues: { ":p": `GROUP#${id}` } }));
+  const r = await ddb.send(new QueryCommand({ TableName: TABLE, ConsistentRead: true, KeyConditionExpression: "pk = :p", ExpressionAttributeValues: { ":p": `GROUP#${id}` } }));
   const items = r.Items ?? [];
   const meta = items.find((i) => i.sk === "META");
   if (!meta) return null;
@@ -21,8 +21,15 @@ export async function getGroup(id) {
 export const put = (Item) => ddb.send(new PutCommand({ TableName: TABLE, Item }));
 export const update = (params) => ddb.send(new UpdateCommand({ TableName: TABLE, ...params }));
 export async function batchPut(items) {
-  for (let i = 0; i < items.length; i += 25)
-    await ddb.send(new BatchWriteCommand({ RequestItems: { [TABLE]: items.slice(i, i + 25).map((Item) => ({ PutRequest: { Item } })) } }));
+  for (let i = 0; i < items.length; i += 25) {
+    let pending = items.slice(i, i + 25).map(Item => ({ PutRequest: { Item } }));
+    for (let attempt = 0; pending.length; attempt++) {
+      if (attempt === 6) throw Error("GroupWriteIncomplete");
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 20 * 2 ** attempt));
+      const result = await ddb.send(new BatchWriteCommand({ RequestItems: { [TABLE]: pending } }));
+      pending = result.UnprocessedItems?.[TABLE] ?? [];
+    }
+  }
 }
 
 export async function seal(plaintext, context) {

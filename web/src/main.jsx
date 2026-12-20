@@ -30,7 +30,7 @@ function Root() {
   return (
     <SaltProviderNext mode={mode} accent="teal" corner="rounded" headingFont="Open Sans" actionFont="Open Sans" density={h.startsWith("#/app") ? "medium" : "low"}>
       <ModeCtx.Provider value={[mode, setMode]}>
-        <Suspense fallback={<div className="route-wait" />}>{h.startsWith("#/app") ? <AppShell hash={h} /> : h.startsWith("#/tech") ? <Tech /> : <Landing />}</Suspense>
+        <Suspense fallback={<div className="route-wait" />}>{h.startsWith("#/app") ? <AppShell hash={h} /> : h.startsWith("#/tech") ? <Tech hash={h} /> : <Landing />}</Suspense>
       </ModeCtx.Provider>
     </SaltProviderNext>
   );

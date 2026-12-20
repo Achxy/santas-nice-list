@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-6 -6 212 212" width="200" height="200">
+  <title>A little reindeer hides its eyes behind its hooves</title>
+  <style>
+    .head { transform-origin: 100px 146px; animation: duck 4.6s infinite ease-in-out }
+    .eyes { transform-origin: 100px 107px; animation: blink 4.6s infinite ease-in-out }
+    .lids { opacity: 0; animation: squeeze 4.6s infinite ease-in-out }
+    .cheeks { animation: blush 4.6s infinite ease-in-out }
+    @keyframes duck {
+      0%,17%,89%,100% { transform: translateY(0) rotate(0) }
+      30%,58% { transform: translateY(9px) rotate(-6deg) }
+      36%,52% { transform: translateY(7px) rotate(-4deg) }
+      77% { transform: translateY(-2px) rotate(2deg) }
+    }
+    @keyframes blink {
+      0%,17%,71%,100% { transform: scaleY(1) }
+      22%,66% { transform: scaleY(0) }
+    }
+    @keyframes squeeze { 0%,20%,68%,100% { opacity: 0 } 22%,66% { opacity: 1 } }
+    @keyframes blush { 0%,15%,90%,100% { opacity: .33 } 29%,65% { opacity: 1 } }
+    .hoof { transform-origin: 46px 173px; animation: hide 4.6s infinite cubic-bezier(.4,0,.22,1) }
+    .peek { animation-name: peek }
+    @keyframes hide {
+      0%,16%,82%,100% { transform: translate(14px,-2px) rotate(-39deg) scale(.57) }
+      29%,61% { transform: rotate(0) }
+    }
+    @keyframes peek {
+      0%,18%,85%,100% { transform: translate(14px,-2px) rotate(-39deg) scale(.57) }
+      31%,54%,71% { transform: rotate(0) }
+      62% { transform: rotate(-10deg) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .head,.eyes,.lids,.cheeks,.hoof { animation: none }
+      .eyes { opacity: 0 }
+      .lids { opacity: 1 }
+    }
+  </style>
+  <defs>
+    <radialGradient id="fur" cx=".4" cy=".25" r=".75">
+      <stop stop-color="#ffd69a"/><stop offset=".55" stop-color="#da8a48"/><stop offset=".87" stop-color="#b06032"/><stop offset="1" stop-color="#813e26"/>
+    </radialGradient>
+    <radialGradient id="cream" cx=".45" cy=".35" r=".69">
+      <stop stop-color="#fff8dd"/><stop offset=".65" stop-color="#ffdfaf"/><stop offset="1" stop-color="#e7aa74"/>
+    </radialGradient>
+    <linearGradient id="knit" x2="0" y2="1">
+      <stop stop-color="#005456"/><stop offset=".4" stop-color="#18a499"/><stop offset=".8" stop-color="#087370"/><stop offset="1" stop-color="#003e47"/>
+    </linearGradient>
+    <radialGradient id="cocoa" cx=".36" cy=".15" r=".85">
+      <stop stop-color="#855040"/><stop offset=".65" stop-color="#402226"/><stop offset="1" stop-color="#241724"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".3" cy=".25" r=".85">
+      <stop stop-color="#fffec0"/><stop offset=".5" stop-color="#ffc63e"/><stop offset="1" stop-color="#ba570f"/>
+    </radialGradient>
+    <radialGradient id="rose">
+      <stop stop-color="#ed444e"/><stop offset=".6" stop-color="#ff7067" stop-opacity=".92"/><stop offset="1" stop-color="#ff7067" stop-opacity="0"/>
+    </radialGradient>
+    <path id="branch" d="M76 66Q76 50 59 38T45 10M58 37Q38 40 30 26M67 44Q80 36 78 23" fill="none"/>
+    <g id="side">
+      <g stroke-linecap="round">
+        <use xlink:href="#branch" stroke="#683927" stroke-width="13"/>
+        <use xlink:href="#branch" stroke="#ab683e" stroke-width="9" transform="translate(-1 -1)"/>
+        <path d="M42 8Q40 20 49 26M28 24Q31 31 40 32M76 21L75 28" stroke="#df9b62" stroke-width="3" fill="none"/>
+      </g>
+      <path d="M58 82C46 57 9 48 6 57S16 106 53 99" fill="url(#fur)"/>
+      <path d="M51 89Q40 67 15 64Q23 88 51 94" fill="#a94d37"/>
+      <path d="M49 91Q32 71 18 70Q29 88 49 91" fill="#feaa89"/>
+    </g>
+    <g id="eye">
+      <ellipse cx="72" cy="106" rx="8" ry="11" fill="url(#cocoa)"/>
+      <circle cx="69" cy="102" r="3.3" fill="#fff"/>
+      <circle cx="75" cy="110" r="1.5" fill="#ffdda0"/>
+    </g>
+    <g id="cheek">
+      <ellipse cx="60" cy="122" rx="19" ry="13" fill="url(#rose)"/>
+      <path d="M54 120l-2 4m9-4-2 4m9-4-2 4" stroke="#ffcdc0" stroke-linecap="round" stroke-width="2.4"/>
+    </g>
+    <g id="foreleg">
+      <path d="M33 163Q39 131 59 106L83 117Q68 145 61 176C55 193 28 184 33 163" fill="url(#fur)" stroke="#813e26" stroke-width="2"/>
+      <path d="M41 147Q49 126 60 118" fill="none" stroke="#ffe2b1" stroke-width="5" opacity=".7" stroke-linecap="round"/>
+      <path d="M47 120Q53 103 63 94Q71 87 77 96Q88 93 89 105Q89 115 78 132Q58 132 47 120" fill="url(#cocoa)"/>
+      <path d="M77 96L70 109" stroke="#241724" stroke-width="3" stroke-linecap="round"/>
+      <path d="M58 111Q63 101 68 99" stroke="#ffdfaf" stroke-width="3.5" opacity=".56" fill="none" stroke-linecap="round"/>
+      <path d="M47 120Q60 130 78 132" stroke="url(#cream)" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </g>
+  </defs>
+  <path d="M58 158Q33 163 24 183L57 192Q69 179 78 169Z" fill="url(#knit)"/>
+  <path d="M32 173L63 183" stroke="#f6c45a" stroke-width="4"/>
+  <path d="M51 144C26 182 174 189 149 144Q99 123 51 144" fill="url(#knit)"/>
+  <circle cx="101" cy="182" r="13" fill="url(#gold)"/>
+  <path d="M101 185V195" stroke="#743c21" stroke-width="3"/>
+  <circle cx="101" cy="185" r="3.6" fill="#743c21"/>
+  <g class="head">
+    <use xlink:href="#side"/>
+    <use xlink:href="#side" transform="translate(200) scale(-1 1)"/>
+    <path d="M100 51C58 49 44 77 40 104C29 150 69 158 100 159C131 158 171 150 160 104C156 77 142 49 100 51" fill="url(#fur)"/>
+    <path d="M82 56Q87 46 82 40Q93 40 98 46Q102 36 116 36L110 47Q119 43 124 47L115 58" fill="#edaa64"/>
+    <g fill="#fff0c8">
+      <ellipse cx="100" cy="69" rx="4" ry="6"/>
+      <circle cx="89" cy="77" r="3"/><circle cx="111" cy="77" r="3"/>
+    </g>
+    <path d="M100 116C84 109 91 84 67 89C43 94 36 134 65 148Q100 165 135 148C164 134 157 94 133 89C109 84 116 109 100 116" fill="url(#cream)"/>
+    <g fill="none" stroke="#603321" stroke-width="4.5" stroke-linecap="round">
+      <path d="M61 87Q69 87 74 81M139 87Q131 87 126 81"/>
+      <path class="lids" d="M61 101L80 108L63 111M139 101L120 108L137 111"/>
+    </g>
+    <g class="eyes"><use xlink:href="#eye"/><use xlink:href="#eye" transform="translate(200) scale(-1 1)"/></g>
+    <g class="cheeks"><use xlink:href="#cheek"/><use xlink:href="#cheek" transform="translate(200) scale(-1 1)"/></g>
+    <ellipse cx="100" cy="134" rx="28" ry="21" fill="url(#cream)"/>
+    <path d="M93 144Q99 139 107 144" fill="none" stroke="#673524" stroke-width="3" stroke-linecap="round"/>
+    <path d="M85 123C85 109 115 109 115 123S85 137 85 123" fill="url(#cocoa)"/>
+    <ellipse cx="95" cy="118" rx="5" ry="2.5" transform="rotate(-16 95 118)" fill="#ffe5ce" opacity=".84"/>
+    <g class="hoof"><use xlink:href="#foreleg"/></g>
+    <g transform="translate(200) scale(-1 1)"><g class="hoof peek"><use xlink:href="#foreleg"/></g></g>
+  </g>
+</svg>

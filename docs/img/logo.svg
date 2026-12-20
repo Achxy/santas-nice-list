@@ -1,9 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
-  <rect x="8" y="24" width="48" height="34" rx="7" fill="#b3261e"/>
-  <rect x="5" y="16" width="54" height="12" rx="5" fill="#8e1c16"/>
-  <rect x="28" y="16" width="8" height="42" fill="#f1d27a"/>
-  <path d="M32 16c-6-9-17-9-17-3 0 5 9 5 17 3z" fill="#f1d27a"/>
-  <path d="M32 16c6-9 17-9 17-3 0 5-9 5-17 3z" fill="#e2b54a"/>
-  <path d="M14 41c9 8 27 8 37 0" fill="none" stroke="#ff9900" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M51 41c1.6 2.2 1.4 4.4-.6 5.6" fill="none" stroke="#ff9900" stroke-width="4.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>Sorted gift</title>
+  <g fill="#30172e">
+    <path d="M6 2h6v1h2v2h4V3h2V2h6v1h2v2h1v3h-1v1h2v1h1v7h-1v1h-1v11h-1v1h-1v1H5v-1H4v-1H3V18H2v-1H1v-7h1V9h2V8H3V5h1V3h2z"/>
+    <path fill="#ae4d27" d="M6 3h6v1h1v2h6V4h1V3h6v1h1v1h1v3h-1v1h-2v1H7V9H5V8H4V5h1V4h1z"/>
+    <path fill="#ffae32" d="M5 5h1V4h6v1h1v2h6V5h1V4h6v1h1v3h-2v1h-4v1H11V9H7V8H5z"/>
+    <path fill="#ffe574" d="M6 3h6v1h1v2h1v2h-2V7h-1V6h-1V5H6v2H5V5h1zM20 3h6v1h1v1h-6v1h-1v1h-1v1h-1V6h1V4h1z"/>
+    <path fill="#fff3bf" d="M6 3h4v1H7v1H6zM22 3h3v1h-3z"/>
+    <path d="M7 6h3v1h1v1H8V7H7zM22 6h3v1h-1v1h-3V7h1z"/>
+    <path fill="#da6328" d="M13 6h6v4h-6z"/>
+    <path fill="#ffcb46" d="M14 6h4v3h-4z"/>
+    <path fill="#fff3bf" d="M14 6h2v1h-2z"/>
+    <path fill="#921d3d" d="M4 17h24v12h-1v1H5v-1H4z"/>
+    <path fill="#df2e3d" d="M5 18h21v9h-1v1H6v-1H5z"/>
+    <path fill="#ff5648" d="M5 18h8v1H7v1H6v6H5zM19 18h6v1h-6z"/>
+    <path fill="#a74325" d="M13 17h6v13h-6z"/>
+    <path fill="#ffc448" d="M14 18h4v11h-4z"/>
+    <path fill="#ffe991" d="M14 18h1v10h-1z"/>
+    <path fill="#7d1939" d="M2 11h1v-1h26v1h1v5h-1v1H3v-1H2z"/>
+    <path fill="#f13a3e" d="M2 11h1v-1h26v5H2z"/>
+    <path fill="#ff7150" d="M3 10h26v1H4v3H3z"/>
+    <path fill="#ffb385" d="M4 10h4v1H4z"/>
+    <path fill="#d57a29" d="M12 10h8v6h-8z"/>
+    <path fill="#ffce48" d="M13 10h6v5h-6z"/>
+    <path fill="#fff096" d="M13 10h6v1h-5v4h-1z"/>
+    <path fill="#8d1b34" d="M6 22h2v1h2v1h3v1h6v-1h3v-1h-1v-2h5v5h-2v-1h-1v1h-2v1H11v-1H9v-1H7v-1H6z"/>
+    <path fill="#ff9b25" d="M6 21h2v1h2v1h3v1h6v-1h3v-1h1v-1h-2v-1h5v4h-1v1h-1v-2h-1v1h-2v1h-2v1h-6v-1h-3v-1H8v-1H7v-1H6z"/>
+    <path fill="#ffe974" d="M6 21h2v1H6zM8 22h2v1H8zM10 23h3v1h-3zM13 24h6v1h-6zM19 23h3v1h-3zM22 22h1v1h-1zM21 20h5v1h-5z"/>
+  </g>
 </svg>

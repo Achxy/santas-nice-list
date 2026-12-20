@@ -6,6 +6,7 @@ import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { dropout } from "./engine.mjs";
 import { leanCheckDraw } from "./lean.mjs";
 import { demo } from "./demo.mjs";
+import { runDraw, isRunning } from "./draw-trace.mjs";
 
 const sfn = new SFNClient({});
 const lower = (s) => String(s ?? "").trim().toLowerCase();
@@ -15,6 +16,7 @@ function publicView(group, email) {
   return {
     id: meta.id, name: meta.name, budget: meta.budget, currency: meta.currency ?? "INR", exchangeDate: meta.exchangeDate,
     organizer: meta.organizer, isOrganizer: meta.organizer === email, status: meta.status,
+    drawTrace: meta.drawTrace && { ...meta.drawTrace, status: meta.drawTrace.status === "running" && !isRunning(meta.drawTrace) ? "interrupted" : meta.drawTrace.status },
     commitment: meta.commitment, drawInfo: meta.drawInfo, impossible: meta.impossible, lastRepair: meta.lastRepair,
     exclusions: meta.exclusions ?? [], createdAt: meta.createdAt,
     members: members.map((m) => ({ idx: m.idx, name: m.name, email: m.email, active: m.active !== false,
@@ -23,7 +25,8 @@ function publicView(group, email) {
   };
 }
 
-export async function createGroup(email, body) {
+// Only the judge setup supplies initial wishlists. Regular users edit their own after joining.
+export async function createGroup(email, body, wishlists) {
   const gid = randomUUID().slice(0, 8);
   const members = (body.members ?? []).map((m) => ({ name: String(m.name).slice(0, 60), email: lower(m.email) })).filter((m) => m.email);
   if (body.organizerPlays !== false && !members.some((m) => m.email === email))
@@ -33,7 +36,8 @@ export async function createGroup(email, body) {
   const meta = { pk: `GROUP#${gid}`, sk: "META", id: gid, name: String(body.name ?? "Secret Santa").slice(0, 80),
     budget: Number(body.budget) || 500, currency: body.currency ?? "INR", exchangeDate: body.exchangeDate ?? "2026-12-25",
     organizer: email, status: "open", exclusions, createdAt: new Date().toISOString() };
-  const items = [meta, ...members.map((m, idx) => ({ pk: `GROUP#${gid}`, sk: `MEMBER#${String(idx).padStart(3, "0")}`, idx, ...m, active: true }))];
+  const items = [meta, ...members.map((m, idx) => ({ pk: `GROUP#${gid}`, sk: `MEMBER#${String(idx).padStart(3, "0")}`, idx, ...m, active: true,
+    ...(wishlists?.[idx]?.length ? { wishlist: wishlists[idx] } : {}) }))];
   const index = new Map();
   for (const m of members) index.set(m.email, { pk: `USER#${m.email}`, sk: `GROUP#${gid}`, groupId: gid, name: meta.name,
     role: m.email === email ? "organiser" : "member", exchangeDate: meta.exchangeDate });
@@ -43,10 +47,10 @@ export async function createGroup(email, body) {
 }
 
 export const handler = async (event) => {
-  if (event.routeKey === "POST /demo") return demo(createGroup);
+  if (event.routeKey === "POST /demo") return demo(createGroup, event);
   const claims = event.requestContext?.authorizer?.jwt?.claims ?? {};
   const email = lower(claims.email);
-  if (!email) return json(401, { error: "no identity" });
+  if (!email || ![true, "true"].includes(claims.email_verified)) return json(401, { error: "Sign in with a verified email address." });
   const method = event.requestContext.http.method;
   const route = event.routeKey; // e.g. "GET /groups/{id}"
   const id = event.pathParameters?.id;
@@ -60,6 +64,11 @@ export const handler = async (event) => {
     }
 
     if (route === "POST /groups") {
+      if (email.endsWith("@demo.sorted.invalid")) return json(403, { error: "Sign in with your own email to create a group." });
+      const contacts = (body.members ?? []).map(m => lower(m.email));
+      if (contacts.some(address => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) || address.endsWith(".invalid")) ||
+          new Set([email, ...contacts]).size !== contacts.length + 1)
+        return json(400, { error: "Use a different valid email address for each player." });
       try { return json(201, { id: await createGroup(email, body) }); }
       catch (e) { if (e.status) return json(e.status, { error: e.message }); throw e; }
     }
@@ -84,12 +93,13 @@ export const handler = async (event) => {
     }
 
     if (route === "POST /groups/{id}/draw") {
+      const beforeAccess = Date.now();
       const z = await authorize(email, "RunDraw", { type: "Group" }, group);
       if (z.decision !== "ALLOW") return json(403, { error: "Only the organiser can run the draw", cedar: z });
-      const r = await sfn.send(new StartSyncExecutionCommand({ stateMachineArn: process.env.STATE_MACHINE_ARN,
-        input: JSON.stringify({ groupId: id }) }));
-      if (r.status !== "SUCCEEDED") return json(500, { error: "draw failed", detail: r.error, cause: r.cause });
-      return json(200, { ...JSON.parse(r.output), executionArn: r.executionArn });
+      const { code, data } = await runDraw(id, Date.now() - beforeAccess, () =>
+        sfn.send(new StartSyncExecutionCommand({ stateMachineArn: process.env.STATE_MACHINE_ARN,
+          input: JSON.stringify({ groupId: id }) })));
+      return json(code, data);
     }
 
     // Read *your own* assignment — or try to read someone else's (the "peek").
@@ -103,6 +113,8 @@ export const handler = async (event) => {
       if (z.decision !== "ALLOW")
         return json(403, { error: "Denied by Cedar policy", decision: z.decision, determiningPolicies: z.policies,
           explanation: "Amazon Verified Permissions evaluated the request. Only the giver may read an assignment." });
+      if (!giver.active || group.meta.status !== "drawn" || isRunning(group.meta.drawTrace))
+        return json(409, { error: "There is no active card for this player right now." });
       const box = group.assignments.find((a) => a.sk === `ASSIGN#${giverIdx}`);
       if (!box) return json(409, { error: "The draw hasn't happened yet." });
       const { recipientIdx } = await unseal(box.box, { groupId: id, giver: giver.email });
@@ -114,6 +126,7 @@ export const handler = async (event) => {
     if (route === "POST /groups/{id}/dropout") {
       const z = await authorize(email, "MarkDropout", { type: "Group" }, group);
       if (z.decision !== "ALLOW") return json(403, { error: "Only the organiser can record a dropout", cedar: z });
+      if (isRunning(group.meta.drawTrace)) return json(409, { error: "Wait for the draw to finish." });
       const x = Number(body.member);
       const active = group.members.filter((m) => m.active !== false).map((m) => m.idx);
       if (!active.includes(x)) return json(400, { error: "not an active member" });
@@ -156,7 +169,7 @@ export const handler = async (event) => {
 
     return json(404, { error: `no route ${route}` });
   } catch (e) {
-    console.error(e);
-    return json(500, { error: e.message });
+    console.error("Request failed", route, e.name);
+    return json(500, { error: "Could not complete this request. Check the group before trying again." });
   }
 };

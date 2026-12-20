@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <defs>
+    <path id="sprig" d="M0 0V-21M-5-16L0-11L5-16M-4-9L0-5L4-9"/>
+    <g id="star"><use href="#sprig"/><use href="#sprig" transform="rotate(90)"/><use href="#sprig" transform="rotate(180)"/><use href="#sprig" transform="rotate(270)"/>
+    <path d="M-12-12L12 12M12-12L-12 12"/></g>
+    <path id="diamond" d="M0-5L5 0L0 5L-5 0Z"/>
+  </defs>
+  <g stroke="#ffebc5" stroke-linecap="round" stroke-width="2" fill="none">
+    <use href="#star" x="36" y="36"/><use href="#star" x="108" y="108"/>
+    <use href="#diamond" x="36" y="108"/><use href="#diamond" x="108" y="36"/>
+    <path d="M0 0L144 144M144 0L0 144M0 72L72 0M72 0L144 72M144 72L72 144M72 144L0 72" stroke-dasharray="1 6" stroke-width="1.4"/>
+  </g>
+</svg>

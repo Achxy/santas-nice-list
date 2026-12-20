@@ -1,0 +1,47 @@
+/* The space between the copy and card belongs to the ornaments. */
+.wrap.hero-grid {
+  --ornament-space: clamp(108px, 12vw, 166px);
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: var(--ornament-space);
+}
+.preview-decor {
+  position: absolute;
+  right: 100%;
+  width: var(--ornament-space);
+  top: 16%;
+  bottom: 20%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.preview-decor img {
+  align-self: center;
+  width: 82%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 9px #40110520);
+}
+.preview-decor .ornament-snowflake { width: 28%; margin-left: 34%; rotate: 13deg; }
+.preview-decor .ornament-bell { width: 43%; margin-right: 30%; rotate: -17deg; }
+.preview-decor .ornament-sparkles { width: 25%; margin-left: 41%; }
+.preview-decor .ornament-wrapped_gift { width: 44%; margin-right: 25%; margin-top: -14%; rotate: -9deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .preview-decor .ornament-snowflake { animation: bob 5s ease-in-out infinite; }
+  .preview-decor .ornament-bell { animation: bob 6s ease-in-out -2s infinite; }
+  .preview-decor .ornament-sparkles { animation: bob 4s ease-in-out -1s infinite; }
+}
+@media (max-width: 960px) {
+  .wrap.hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .wrap.hero-grid .preview { padding-top: 26px; }
+  .preview-decor {
+    position: static;
+    flex-direction: row;
+    width: min(100%, 370px);
+    margin: 0 0 14px;
+    align-items: center;
+  }
+  .preview .preview-decor img { width: 15%; margin: 0; }
+  .preview .preview-decor .ornament-christmas_tree { width: 25%; order: -1; }
+  .preview .preview-decor .ornament-sparkles { width: 10%; }
+}

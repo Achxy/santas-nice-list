@@ -1,6 +1,9 @@
-// Cognito pre-sign-up trigger: auto-confirm so friends can join from one link during the demo.
+// Self-service signups must prove ownership of the address used for membership.
+// Cognito sends the confirmation code via AutoVerifiedAttributes in template.yaml.
+// The separate server-created judge seats use AdminCreateUser with email suppressed.
 export const handler = async (event) => {
-  event.response.autoConfirmUser = true;
-  if (event.request.userAttributes?.email) event.response.autoVerifyEmail = true;
+  if (event.triggerSource === "PreSignUp_SignUp") {
+    event.response = { ...event.response, autoConfirmUser: false, autoVerifyEmail: false };
+  }
   return event;
 };

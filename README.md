@@ -1,17 +1,18 @@
 <p align="center">
-  <img src="docs/img/logo.svg" width="104" alt="Sorted logo: a red gift box with a gold bow">
+  <img src="web/public/assets/pixel/sorted-gift.svg" width="64" alt="Sorted pixel gift box">
 </p>
 
-<h1 align="center">Sorted: Secret Santa, proven.</h1>
+<h1 align="center">Sorted · Secret Santa, proven.</h1>
 
 <p align="center">
-  A Secret Santa for friends who have moved to different cities.<br>
-  A <b>Lean 4 proof</b> checks every draw, and nobody, <b>not even the organiser</b>, can see who drew whom.
+  Draw names with friends in different cities. Set the rules, share wishlists and handle a late dropout.<br>
+  A checker proved in <b>Lean 4</b> validates each draw. <b>Cedar</b> lets each giver open only their own card.
 </p>
 
 <p align="center">
   <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com"><b>Live site</b></a> ·
-  <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app"><b>Test as a judge</b></a> ·
+  <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/judge"><b>Test as a judge</b></a> ·
+  <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/new"><b>Start your own group</b></a> ·
   <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/tech"><b>Technical breakdown</b></a> ·
   <a href="docs/VIDEO.md">Video script</a>
 </p>
@@ -31,313 +32,256 @@
 </p>
 
 <p align="center">
-  <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com"><img src="docs/img/landing.jpg" width="900" alt="The Sorted home page: a cranberry hero reading 'Secret Santa, proven.' above a row of handwritten name chits stamped Sealed"></a>
+  <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/judge"><img src="docs/img/pixel/village.gif" width="100%" alt="The animated winter village above the exchange, with snow falling on the cottages"></a>
 </p>
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+## <img src="web/public/assets/emoji/balance_scale_3d.webp" height="31" align="top" alt=""> Try it as a judge
 
-## <img src="web/public/assets/aws/AmazonCognito.svg" width="30" align="top" alt=""> Judges, start here
+[Open judge mode](https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/judge) to play every part in one exchange. You can use fictional names and skip sign-up.
 
-You don't need to sign up. Press **Test as a Judge** in the navigation bar, or **Enter as a judge** on the home page. The backend (`POST /demo`) creates five real Cognito accounts and a ready-made group called *Class of '22 Secret Santa*. It includes a family rule: Meera and Kabir can't draw each other.
+<p align="center"><a href="https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/judge"><img src="docs/img/pixel/workshop.gif" width="576" alt="Santa and an elf work on the exchange list as you fill it in"></a></p>
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="web/public/assets/aws/AWSStepFunctions.svg" width="40" alt="AWS Step Functions"><br>
-      <b>1. Run the draw</b><br>
-      You start as the organiser. Watch the four Step Functions states run, and see Lean's verdict.
-    </td>
-    <td width="33%" valign="top">
-      <img src="web/public/assets/aws/AmazonCognito.svg" width="40" alt="Amazon Cognito"><br>
-      <b>2. Switch seats</b><br>
-      Tap any name chit on the red band. You're now signed in as that person, with their own Cognito token.
-    </td>
-    <td width="33%" valign="top">
-      <img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="40" alt="Amazon Verified Permissions"><br>
-      <b>3. Try to peek</b><br>
-      Open your own card, then ask for someone else's. Amazon Verified Permissions answers <code>403</code> and names the Cedar policy that denied it.
-    </td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/app-draw.jpg" alt="The organiser's group page after the draw, showing the seat chits and the Lean-verified draw steps"></td>
-    <td><img src="docs/img/app-card.jpg" alt="Meera's seat with her card open, showing who she is buying for and the Cedar ALLOW decision"></td>
-    <td><img src="docs/img/app-peek.jpg" alt="Kabir asking for Meera's card and getting HTTP 403, Denied by Cedar policy nobody-else-reads-assignments"></td>
-  </tr>
-</table>
+1. **Start** with your name and **3–5 players**, including you. Give the exchange a name if you like.
+2. Under **People**, keep the suggested names and gift ideas or write your own.
+3. Under **Rules**, the map starts with one blocked direction. Pick a giver and a recipient on the map or use **Names**. Choose **Both ways** to keep a pair apart. **Clear all rules** removes the extra restrictions. Nobody can draw themselves.
+4. Under **Gifts**, set a budget per person in rupees and an exchange date.
+5. **Review** the list, then select **Create judge group**. Only now does [`POST /demo`](backend/src/demo.mjs) create a separate Cognito account for each seat.
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+<p align="center"><img src="docs/img/pixel/players.gif" width="400" alt="Five animated player sprites from the judge seat selector"></p>
 
-## The problem
+| | Try this | What to look for |
+|:---:|---|---|
+| <img src="web/public/assets/pixel/aws/steps.svg" width="40" alt=""> | **Run the draw** | Start as the organiser. Follow the permission check, then the four AWS Step Functions stages. |
+| <img src="web/public/assets/pixel/aws/lean.svg" width="40" alt=""> | **Replay steps** | Select **Verify** to inspect the recorded Lean check. Replay uses the saved timings and leaves every card untouched. |
+| <img src="web/public/assets/pixel/aws/lock.svg" width="40" alt=""> | **Try to peek** | Ask for a different player’s card. Amazon Verified Permissions returns `DENY` and the API responds with **HTTP 403**. |
+| <img src="web/public/assets/pixel/letter.svg" width="40" alt=""> | **Open my card** | Switch to that player under the village. The same card now opens with the recipient’s name and wishes. |
 
-In Indian colleges the game is chits in a bowl, a week of secret gifts and a reveal at the Christmas party ([Deccan Herald, 2012](https://www.deccanherald.com/india/karnataka/bengaluru/a-little-mystery-lot-fun-2379906)). Five years later the same class is spread across Bengaluru, Delhi, Pune and Kochi. There's no bowl, so somebody "just does the draw", and that person knows everything.
+## <img src="web/public/assets/pixel/gift.svg" height="31" align="top" alt=""> Start a group with friends
 
-Big platforms find this hard too. RedditGifts once matched more than 250,000 people and was shut down in 2021. Imgur dropped its Secret Santa in 2024, citing privacy concerns ([NPR, 2024](https://www.npr.org/2024/12/23/nx-s1-5235596/reddit-secret-santa-gift-exchange-christmas)).
+<img align="right" src="docs/img/pixel/mailbox.gif" width="128" alt="Animated mailbox from the private card screen">
 
-The hackathon brief names the hard part: *a valid draw when some pairs are off-limits, then handling a late dropout without revealing the assignments.* We treat each of those as a theorem.
+[Create a personal exchange](https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app/new) for at least three players. You can play too or organise from the sidelines. Enter a different email address for each friend, check the starting rule and set the budget and date.
 
-| What goes wrong | How often | What Sorted does | Guarantee |
-|---|---|---|---|
-| Someone draws their own name | 63% of honest hat draws (1 − 1/e) | Uniform rejection sampling with a CSPRNG, about 2.7 tries | Lean checker `Santa.check_iff` |
-| Family rules make it impossible | Can happen with only 3 people | Names the stuck group ("Asha and Bilal can only give to Chitra") | Lean `Santa.checkHall_sound` (Hall's theorem, easy half) |
-| Someone drops out after the draw | Every year | Whoever drew them inherits their giftee; one card changes | Lean `Santa.Dropout.splice_valid` |
-| The organiser peeks | Always possible with paper or a spreadsheet | KMS-sealed per giver; Cedar authorises every read | Cedar Analysis: policy ≡ "only the giver reads" |
+**At review**, sign in or create an account. New users confirm their email with the code <img src="web/public/assets/aws/AmazonCognito.svg" width="18" align="top" alt=""> Amazon Cognito sends to their inbox. Check the list again and choose **Create exchange**.
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+Select **Copy invitation link** and send it to the group yourself. Sorted sends no automatic invitations. Friends open the link, sign in with the address you entered and add their own wishes. The organiser runs the draw when everyone is ready. Return to [My groups](https://main.d2iy5bthrwuq4c.amplifyapp.com/#/app) to find the exchange again.
 
-## <img src="web/public/assets/aws/AWSLambda.svg" width="30" align="top" alt="AWS Lambda"> Proven fair: Lean 4
+## <img src="web/public/assets/emoji/detective_3d.webp" height="31" align="top" alt=""> The problem
 
-`proofs/` is a plain Lean 4 project with no Mathlib, so `lake build` finishes in seconds.
+In college, everyone picked a chit from the same bowl. Five Decembers later the class is scattered across Bengaluru, Delhi, Pune and Kochi. If one friend shuffles a spreadsheet, that friend sees the whole draw. [Deccan Herald covered the tradition](https://www.deccanherald.com/india/karnataka/bengaluru/a-little-mystery-lot-fun-2379906), and [NPR followed what happened to exchanges at scale](https://www.npr.org/2024/12/23/nx-s1-5235596/reddit-secret-santa-gift-exchange-christmas).
 
-```lean
-structure Valid (forb : Fin n → Fin n → Bool) (f : Fin n → Fin n) : Prop where
-  noSelf : ∀ i, f i ≠ i                 -- nobody draws themselves
-  noForb : ∀ i, forb i (f i) = false    -- respects family rules
-  inj    : ∀ i j, f i = f j → i = j     -- one gift each
+Choose [**The problem** on the home page](https://main.d2iy5bthrwuq4c.amplifyapp.com/#s-problem) to try these examples. The elf explains the result of each pull, rule change or dropout.
 
-theorem check_iff : check forb f = true ↔ Valid forb f                       -- sound and complete
-theorem checkHall_sound (h : checkHall forb A = true) : ¬ ∃ f, Valid forb f   -- impossibility certificates
-theorem splice_valid … (hno2 : f x ≠ g) (hallow : forb g (f x) = false) :
-    ValidOn (S.erase x) forb (splice f x g)                                   -- dropouts
-theorem splice_twoCycle_fails (h : f x = g) : splice f x g g = g              -- why the 2-cycle case needs a re-draw
-theorem splice_minimal (hy : y ≠ g) : splice f x g y = f y                    -- only one card changes
-```
+| | What went wrong? | What Sorted does |
+|:---:|---|---|
+| <img width="42" src="web/public/assets/emoji/love_letter_3d.webp" alt=""> | **Someone draws themselves.** For eight friends, just 14,833 of 40,320 shuffles avoid every self-gift. | Rejects a shuffle if anyone gets their own name, draws a blocked recipient or receives twice. |
+| <img width="42" src="web/public/assets/emoji/puzzle_piece_3d.webp" alt=""> | **Family rules collide.** Asha and Bilal can each give only to Chitra. | Names the stuck group. Two givers need at least two possible recipients between them. |
+| <img width="42" src="web/public/assets/emoji/airplane_3d.webp" alt=""> | **Kabir drops out.** Achu drew Kabir and Kabir drew Meera. | Redirects Achu’s gift to Meera if that pair is allowed. Everyone else keeps their card. |
 
-**Design: certificate checking.** The search code doesn't need to be trusted. It covers the shuffle, the matching, the Hall violator found with König's theorem, and the pocket re-draws, and it's ordinary JavaScript in [`backend/src/engine.mjs`](backend/src/engine.mjs). Every result goes through `santa-check`, a native binary compiled from [`proofs/Main.lean`](proofs/Main.lean), and is stored only if Lean accepts it. The only unverified code on that path is a 40-line token parser.
-
-```mermaid
-flowchart LR
-  E["engine.mjs<br/>(untrusted search)"] -->|proposed draw| C{{"santa-check<br/>Lean 4 binary in Lambda"}}
-  E -->|"impossible + Hall certificate"| C
-  C -->|"accepted (check_iff / checkHall_sound)"| S[(Sealed and stored)]
-  C -->|rejected| X[Discarded, never stored]
-  classDef lean fill:#1f4d3a,stroke:#e2b54a,color:#fff;
-  classDef bad fill:#8e1c16,stroke:#8e1c16,color:#fff;
-  class C lean; class X bad;
-```
-
-**Differential testing** follows how AWS tests Cedar's Rust code against its Lean model ([AWS, 2024](https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development)):
-
-```console
-$ node backend/test/diff.test.mjs 3000
-{"instances":3000,"checkerAgreement":3000,"drawsVerified":2651,
- "impossibilityCertificatesVerified":349,"splices":1765,"pocketRedraws":612}
-```
-
-### When someone drops out
-
-If Kabir drops out, whoever was buying for Kabir now buys for Kabir's giftee. Exactly one card changes (`splice_minimal`). If the two were drawing each other, the splice would hand someone their own name (`splice_twoCycle_fails`), so the engine re-draws a small pocket instead and Lean checks the whole result again.
+### <img src="web/public/assets/pixel/scarf.svg" height="26" align="top" alt=""> When one new card won’t do
 
 ```mermaid
 flowchart LR
   subgraph Before
-    direction LR
-    A1[Asha] --> K1[Kabir] --> D1[Diya]
+    A[Achu] --> K[Kabir] --> M[Meera]
   end
-  subgraph After["After Kabir drops out"]
-    direction LR
-    A2[Asha] --> D2[Diya]
+  subgraph After["After Kabir leaves"]
+    B[Achu] --> N[Meera]
   end
-  Before -. "splice_valid · one card re-sealed" .-> After
+  Before -.->|One card changes| After
 ```
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+If Kabir and Achu drew each other, the shortcut would leave Achu buying for himself. A family rule can also block the replacement. The [repair algorithm](backend/src/engine.mjs) starts with three remaining givers and widens the search as needed. If it finds a solution, Lean checks the whole remaining draw and the API re-encrypts only the changed cards.
 
-## <img src="docs/img/cedar.svg" height="30" align="top" alt="Cedar"> <img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="30" align="top" alt="Amazon Verified Permissions"> <img src="web/public/assets/aws/AWSKeyManagementService.svg" width="30" align="top" alt="AWS KMS"> Proven private: Cedar and AWS
+At least three players must remain. If the search fails, the API reports that it couldn’t repair the draw. After a repair, ask everyone to reopen their cards. The group sees how many changed, while the new pairings stay private.
 
-- **AWS KMS** encrypts each assignment, with the giver's email as the **encryption context**. The draw stays sealed even while it moves between Step Functions states.
-- **Amazon Verified Permissions** decides every read, using the Cedar policies in [`backend/policies/santa.cedar`](backend/policies/santa.cedar):
+## <img src="web/public/assets/tech/lean.svg" height="26" align="top" alt=""> What Lean proves
 
-```cedar
-permit (principal, action == Santa::Action::"ReadAssignment", resource)
-when   { resource.giver == principal };
-forbid (principal, action == Santa::Action::"ReadAssignment", resource)
-unless { resource.giver == principal };   // organiser included
+The [rule preview](web/src/LeanPreview.jsx) shows the proposition for the people and exclusions you choose. JavaScript checks feasibility as you edit. During the real draw, Lambda runs [`santa-check`](proofs/Main.lean), the native checker compiled from Lean 4.
+
+```lean
+structure Valid (forb : Fin n → Fin n → Bool) (f : Fin n → Fin n) : Prop where
+  noSelf : ∀ i, f i ≠ i
+  noForb : ∀ i, forb i (f i) = false
+  inj    : ∀ i j, f i = f j → i = j
 ```
 
-- **Cedar Analysis** (`cedar-lean-cli`) proves the policy set says exactly "only the giver may read". Its symbolic compiler is written in Lean and proven sound and complete ([AWS, 2025](https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies)). The full output is in [`backend/policies/proof-output.txt`](backend/policies/proof-output.txt):
-
-  ```
-  | User | ReadAssignment | Assignment | pset1 is equivalent to pset2 |
-  ```
-
-  It also catches a tempting "organiser can see the draw" policy and gives a counterexample ([`buggy-organiser-peeks.cedar`](backend/policies/buggy-organiser-peeks.cedar)).
-- At draw time the app publishes a **SHA-256 commitment** of (pairs ‖ salt). KMS seals the salt, so the organiser can't quietly re-roll for a better pairing.
-
-This is how opening a card works:
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor M as Meera
-  participant G as API Gateway<br/>(Cognito JWT)
-  participant L as Lambda
-  participant P as Verified Permissions
-  participant K as KMS
-  participant D as DynamoDB
-  M->>G: GET /groups/{id}/assignment
-  G->>L: verified email = Meera
-  L->>D: read the sealed card for Meera
-  L->>P: isAuthorized(Meera, ReadAssignment, card)
-  P-->>L: ALLOW (giver == principal)
-  L->>K: Decrypt(box, context = {groupId, giver: Meera})
-  K-->>L: recipient
-  L-->>M: "You're buying for Rohan"
-  Note over M,P: Kabir asking for Meera's card gets DENY → HTTP 403,<br/>naming the policy nobody-else-reads-assignments
-```
-
-**Lean all the way down:** AWS proves Cedar in Lean, we prove our draw in Lean, and Cedar's analyser, also proven in Lean, proves our access policy.
-
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
-
-## <img src="web/public/assets/aws/AmazonAPIGateway.svg" width="30" align="top" alt=""> <img src="web/public/assets/aws/AmazonDynamoDB.svg" width="30" align="top" alt=""> Built on AWS
-
-Everything is serverless and deployed from one SAM template, [`backend/template.yaml`](backend/template.yaml), in `ap-south-1` (Mumbai).
-
-<table>
-  <tr>
-    <td align="center" width="20%"><img src="web/public/assets/aws/AWSAmplify.svg" width="44" alt=""><br><b>Amplify Hosting</b><br><sub>Serves the React site</sub></td>
-    <td align="center" width="20%"><img src="web/public/assets/aws/AmazonCognito.svg" width="44" alt=""><br><b>Cognito</b><br><sub>Sign-in and the one-click judge accounts</sub></td>
-    <td align="center" width="20%"><img src="web/public/assets/aws/AmazonAPIGateway.svg" width="44" alt=""><br><b>API Gateway</b><br><sub>HTTP API with a Cognito JWT authoriser</sub></td>
-    <td align="center" width="20%"><img src="web/public/assets/aws/AWSLambda.svg" width="44" alt=""><br><b>Lambda</b><br><sub>Node 22 handlers and the Lean binary</sub></td>
-    <td align="center" width="20%"><img src="web/public/assets/aws/AWSStepFunctions.svg" width="44" alt=""><br><b>Step Functions</b><br><sub>Express workflow for each draw</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="44" alt=""><br><b>Verified Permissions</b><br><sub>Cedar decides every read</sub></td>
-    <td align="center"><img src="web/public/assets/aws/AWSKeyManagementService.svg" width="44" alt=""><br><b>KMS</b><br><sub>Per-giver sealing and the commitment salt</sub></td>
-    <td align="center"><img src="web/public/assets/aws/AmazonDynamoDB.svg" width="44" alt=""><br><b>DynamoDB</b><br><sub>Groups, members, wishlists, sealed cards</sub></td>
-    <td align="center"><img src="web/public/assets/aws/AWSCloudFormation.svg" width="44" alt=""><br><b>CloudFormation / SAM</b><br><sub>The whole stack in one template</sub></td>
-    <td align="center"><img src="web/public/assets/aws/AmazonSimpleStorageService.svg" width="44" alt=""><br><b>S3</b><br><sub>Deployment artifacts</sub></td>
-  </tr>
-</table>
+| Proof | Guarantee |
+|---|---|
+| [`Santa.check_iff`](proofs/SantaProofs/Draw.lean) | The checker accepts exactly the valid draws. Each person gives once, nobody receives twice and every exclusion holds. |
+| [`Santa.checkHall_sound`](proofs/SantaProofs/Draw.lean) | If the checker accepts a shortage of recipients for a group of givers, no valid draw exists. This is the necessary direction of Hall’s marriage theorem. |
+| [`splice_valid` and `splice_minimal`](proofs/SantaProofs/Dropout.lean) | If the replacement is allowed and avoids a self-gift, the remaining draw is valid and every other giver keeps their recipient. |
+| [`splice_twoCycle_fails`](proofs/SantaProofs/Dropout.lean) | Removing one person from a mutual swap by that shortcut gives the other person their own name. |
 
 ```mermaid
 flowchart LR
-  U([Browser]) --> AMP[Amplify Hosting]
-  U -->|sign in| COG[Cognito]
-  U -->|JWT| API[API Gateway]
-  API --> FN[Lambda: api.mjs]
-  FN -->|isAuthorized| AVP[Verified Permissions<br/>Cedar]
-  FN -->|StartSyncExecution| SFN[[Step Functions Express]]
-  SFN --> STEP[Lambda: steps.mjs<br/>+ Lean santa-check]
-  FN --> KMS[KMS]
-  STEP --> KMS
-  FN --> DDB[(DynamoDB)]
-  STEP --> DDB
-  classDef aws fill:#232f3e,stroke:#ff9900,color:#fff;
-  class AMP,COG,API,FN,AVP,SFN,STEP,KMS,DDB aws;
+  F{Matching exists?} -->|Yes| S[Sample a draw]
+  S --> V{Lean accepts?}
+  V -->|Yes| K[Seal the cards]
+  V -->|No| X[Stop the draw]
+  F -->|No| H[Check Hall certificate]
+  H --> R[Report the conflict]
 ```
 
-The draw workflow, exactly as it's defined in the template:
+**How random is the draw?** The [Node.js engine](backend/src/engine.mjs) shuffles with `crypto.randomInt`. Rejection sampling is uniform over valid draws and takes about 2.7 tries on average without extra rules for a large group. After 20,000 unsuccessful shuffles, the engine falls back to randomised matching. Lean checks validity in either case. The fallback has no uniformity guarantee.
+
+## <img src="web/public/assets/emoji/cloud_3d.webp" height="31" align="top" alt=""> Follow a draw through AWS
+
+<img src="web/public/assets/aws/AWSAmplify.svg" width="18" align="top" alt=""> AWS Amplify hosts the React app. The [SAM template](backend/template.yaml) defines the backend in Mumbai (`ap-south-1`). Requests pass through <img src="web/public/assets/aws/AmazonAPIGateway.svg" width="18" align="top" alt=""> API Gateway. The [draw journey](web/src/DrawJourney.jsx) shows stage durations, operation counts and timings [recorded by the backend](backend/src/draw-trace.mjs). The trace omits operation arguments and results.
 
 ```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> CheckFeasible
-  CheckFeasible --> Impossible: feasible = false<br/>(Lean checks the Hall certificate)
-  CheckFeasible --> Sample: feasible
-  Sample --> LeanVerify: KMS-sealed in flight
-  LeanVerify --> Seal: Santa.check_iff
-  Seal --> [*]: per-giver KMS + SHA-256 commitment
-  Impossible --> [*]
+flowchart LR
+  U([Browser]) -->|Site| A[Amplify Hosting]
+  U -->|Sign in| C[Cognito]
+  U -->|ID token| G[API Gateway]
+  G --> L[API Lambda]
+  L --> P[Verified Permissions]
+  L -->|Run draw| W[Step Functions]
+  W --> T[Draw Lambda + Lean]
+  L --> D[(DynamoDB)]
+  T --> D
+  L --> K[AWS KMS]
+  T --> K
 ```
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+| | Stage | What happens |
+|:---:|---|---|
+| <img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="38" alt=""> | **Authorise** | API Gateway validates the Cognito token. Amazon Verified Permissions checks that the caller organises this group before the API starts the Express workflow. |
+| <img src="web/public/assets/aws/AWSStepFunctions.svg" width="38" alt=""> | **Check rules** | Step Functions invokes Lambda to look for a matching. If the rules prevent one, Lean checks the reported conflict and the workflow ends without issuing cards. |
+| <img src="web/public/assets/tech/nodejs.svg" width="38" alt=""> | **Shuffle** | Node.js proposes a draw. AWS KMS encrypts it before it passes to the next stage. |
+| <img src="web/public/assets/aws/AWSLambda.svg" width="38" alt=""> | **Verify** | Lambda decrypts the proposal and runs the Lean checker. A rejection stops the workflow before cards are written. |
+| <img src="web/public/assets/aws/AWSKeyManagementService.svg" width="38" alt=""> | **Seal cards** | KMS encrypts each recipient index with the group ID and giver’s email as context. <img src="web/public/assets/aws/AmazonDynamoDB.svg" width="18" align="top" alt=""> DynamoDB stores the sealed cards and the draw fingerprint. |
 
-## <img src="web/public/assets/aws/AWSAmplify.svg" width="30" align="top" alt=""> A look around
+**Replay steps** plays the recorded run. **Run a fresh draw** replaces the current cards and produces a new [SHA-256 fingerprint](https://main.d2iy5bthrwuq4c.amplifyapp.com/#/tech/commit). Save the fingerprint to spot a later redraw. A dropout repair leaves the original draw’s fingerprint on display.
+
+## <img src="docs/img/cedar.svg" height="26" align="top" alt=""> Who can open a card?
+
+<img align="right" width="102" src="web/public/assets/santa/shy-deer.svg" alt="A reindeer covers its eyes with its hooves">
+
+The [assignment API](backend/src/api.mjs) checks the authenticated user against [these Cedar rules](backend/policies/santa.cedar) before requesting decryption from KMS. Organising the exchange gives you permission to run a draw or record a dropout. Only the giver may open a card.
+
+```cedar
+permit (principal, action == Santa::Action::"ReadAssignment", resource)
+when { resource.giver == principal };
+
+forbid (principal, action == Santa::Action::"ReadAssignment", resource)
+unless { resource.giver == principal };
+```
+
+[The Cedar Analysis report](backend/policies/proof-output.txt) shows that the rules for `ReadAssignment` match the [giver-only specification](backend/policies/no-peeking.cedar). It also finds a counterexample for the [policy that lets organisers peek](backend/policies/buggy-organiser-peeks.cedar).
+
+```mermaid
+sequenceDiagram
+  actor U as Signed-in player
+  participant L as API Lambda
+  participant P as Verified Permissions
+  participant K as AWS KMS
+  U->>L: Request Meera’s card
+  L->>P: Authorise ReadAssignment
+  alt Player is Meera
+    P-->>L: ALLOW
+    L->>K: Decrypt with group ID and giver
+    K-->>L: Recipient index
+    L-->>U: Recipient and wishlist
+  else Another player or organiser
+    P-->>L: DENY
+    L-->>U: HTTP 403
+  end
+```
+
+Group members and the organiser can see the roster, email addresses, rules and who has added wishes. The app reveals the recipient and their wishes to the giver. Lambda handles plaintext during the draw, card reads and repairs. This design trusts the AWS backend, and a small group with enough exclusions may still be able to deduce a pairing.
+
+## <img src="web/public/assets/tech/books.png" height="31" align="top" alt=""> From the papers to the code
+
+[Explore the technical breakdown](https://main.d2iy5bthrwuq4c.amplifyapp.com/#/tech/reading). Each of five papers has a short explanation, a typeset equation, an AWS diagram and the implementation it informed.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/landing-problem.jpg" alt="Interactive demo: pull eight chits from a hat and see how often someone draws themselves"><br><sub><b>The problem, made interactive.</b> Pull chits from a hat a hundred times and watch about 63% of them fail (1 − 1/e).</sub></td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: light)" srcset="docs/img/landing-proof-light.jpg">
-        <img src="docs/img/landing-proof.jpg" alt="The proof section: Lean source highlighted with Shiki next to a table of theorems and what each guarantees">
-      </picture><br><sub><b>The proof.</b> The real Lean source, highlighted with the official grammar, next to what each theorem guarantees.</sub>
+    <td width="50%" valign="top">
+      <a href="https://www.lix.polytechnique.fr/~liberti/sesan.pdf#page=4"><img src="web/public/assets/tech/papers/cycles.png" alt="A graph of four participants and alternative directed gift cycles"></a><br>
+      <b>Who gives to whom?</b> Figure 1 in Liberti and Raimondi’s <a href="https://www.lix.polytechnique.fr/~liberti/sesan.pdf">The Secret Santa Problem</a> (AAIM 2008). Sorted gives each player exactly one outgoing and one incoming gift.
     </td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/landing-private.jpg" alt="The privacy section: Cedar policies next to a live 403 response"><br><sub><b>No peeking.</b> The Cedar policies and the 403 they produce.</sub></td>
-    <td><img src="docs/img/tech.jpg" alt="The Technical breakdown page with a sticky table of contents"><br><sub><b>Technical breakdown.</b> One page covering sampling, proofs, sealing, data model and judge mode, each linked to its file.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/img/app-new.jpg" alt="Step 3 of the onboarding: adding friends, with a live handwritten invitation preview"><br><sub><b>Fill the bowl.</b> Five-step onboarding: name, budget and day, friends, family rules, then wrap it up, with a handwritten invitation that fills in as you go.</sub></td>
-    <td><img src="docs/img/landing-aws.jpg" alt="The AWS section: ten service cards with official architecture icons"><br><sub><b>Lean all the way down.</b> The ten AWS services, each with its role.</sub></td>
+    <td width="50%" valign="top">
+      <a href="https://arxiv.org/pdf/2407.01688#page=4"><img src="web/public/assets/tech/papers/testing.png" alt="Cedar’s test harness compares decisions from a Lean model and production code"></a><br>
+      <b>Do both implementations agree?</b> Figure 2 in <a href="https://arxiv.org/abs/2407.01688">How We Built Cedar</a>. Our differential test compares JavaScript and Lean on the same random cases.
+    </td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+- **Privacy.** Mauw, Radomirović and Ryan’s [*Security Protocols for Secret Santa*](https://orbilu.uni.lu/handle/10993/25936) (LNCS 7061) and Chystiakov and Riabov’s [*ZK Secret Santa*](https://arxiv.org/abs/2501.06515) (2025) examine private exchanges. Sorted uses KMS and access control. It implements no zero-knowledge protocol.
+- **Authorisation.** Shah’s [Lean formalisation](https://bhaktishh.github.io/papers/popl-24-src-abs.pdf) and Cutler et al.’s [Cedar paper](https://arxiv.org/abs/2403.04651) explain why an applicable forbid overrides a permit. See the AWS posts on [verification-guided development](https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development) and [Cedar Analysis](https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies).
+- **Feasibility.** Mathlib formalises Hall’s marriage theorem as `Finset.all_card_le_biUnion_card_iff_exists_injective`. The [Sorted proofs](proofs) check the shortage certificate directly without a Mathlib dependency.
 
-## What's in the repo
+## <img src="web/public/assets/emoji/card_file_box_3d.webp" height="31" align="top" alt=""> Find your way around the repo
 
-```text
-proofs/                 Lean 4 project (no Mathlib)
-  SantaProofs/Draw.lean     Valid, check_iff, checkHall_sound
-  SantaProofs/Dropout.lean  splice_valid, splice_twoCycle_fails, splice_minimal
-  Main.lean                 santa-check, the verified checker binary
-backend/
-  template.yaml         SAM: Cognito, HTTP API, Lambda, Step Functions, AVP, KMS, DynamoDB
-  src/                  api, steps, engine (untrusted search), lean bridge, demo (judge login)
-  policies/             Cedar schema and policies, prove.sh, Cedar Analysis output
-  test/diff.test.mjs    differential test: JavaScript vs the Lean checker
-web/                    Vite + React 19 + Salt design system
-  src/Landing.jsx       home page          src/Tech.jsx      technical breakdown
-  src/AppShell.jsx      the app            src/Widgets.jsx   interactive demos
-docs/                   video script, README images
-```
+| | Area | Where to start |
+|:---:|---|---|
+| <img src="web/public/assets/tech/react.svg" width="33" alt=""> | [Web app](web) | [Account](web/src/Account.jsx), [setup](web/src/NewGroup.jsx), [rules](web/src/GiftRules.jsx) and [exchange](web/src/Exchange.jsx) are connected by [AppShell.jsx](web/src/AppShell.jsx). |
+| <img src="web/public/assets/tech/vite.svg" width="33" alt=""> | [Interactive explainers](web/src/Landing.jsx) | [Widgets](web/src/Widgets.jsx) and the [research shelf](web/src/Research.jsx) appear on the home page and in the [technical breakdown](web/src/Tech.jsx). |
+| <img src="web/public/assets/tech/javascript.svg" width="33" alt=""> | [Backend](backend/src) | [API](backend/src/api.mjs), [judge accounts](backend/src/demo.mjs), [draw stages](backend/src/steps.mjs), [matching and repairs](backend/src/engine.mjs) and the [Lean bridge](backend/src/lean.mjs). |
+| <img src="web/public/assets/pixel/aws/check.svg" width="33" alt=""> | [Verification](backend/test) | [Lean proofs](proofs), [Cedar policies](backend/policies), [differential tests](backend/test/diff.test.mjs) and [web tests](web/test). |
+| <img src="web/public/assets/tech/camera.png" width="33" alt=""> | [Demo materials](docs) | The [video script](docs/VIDEO.md) and [project artwork](docs/img). |
 
-## <img src="web/public/assets/aws/AWSCloudFormation.svg" width="30" align="top" alt="AWS CloudFormation"> Run it yourself
+## <img src="web/public/assets/tech/laptop.png" height="31" align="top" alt=""> Run it yourself
+
+From the repository root, use Node.js 22.15+ and npm. The tests below use local examples and simulated AWS calls.
 
 ```bash
-# 1. Proofs and the verified checker
-cd proofs && lake build
-echo "draw 4 1 0 3 2 0" | .lake/build/bin/santa-check
-cp .lake/build/bin/santa-check ../backend/bin/
-
-# 2. Backend (AWS SAM)
-cd ../backend && sam build && sam deploy --guided
-
-# 3. Web
-cd ../web && npm i && npm run build   # put ApiUrl, Region, UserPoolClientId in dist/config.json
+npm ci --prefix web
+node --test web/test/*.test.mjs backend/test/demo-config.test.mjs backend/test/draw-trace.test.mjs
+npm run dev --prefix web
 ```
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+The checked-in [public config](web/public/config.json) points to the hosted backend. Creating a group from the local site uses that deployment unless you change the config.
 
-## Prior art
+### <img src="web/public/assets/pixel/list.svg" height="26" align="top" alt=""> Check the proofs locally
 
-- Liberti & Raimondi, *The Secret Santa Problem* (AAIM 2008)
-- Mauw, Radomirović & Ryan, *Security Protocols for Secret Santa* (LNCS 7061)
-- Chystiakov & Riabov, *ZK Secret Santa* (2025)
-- Hall's marriage theorem, formalised in Mathlib as `Finset.all_card_le_biUnion_card_iff_exists_injective`
+Install the [pinned Lean toolchain](proofs/lean-toolchain) and use Lake. Set `SANTA_CHECK` to the local binary to leave the packaged Linux executable intact.
 
-<p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
+```bash
+(cd proofs && lake build)
+echo "draw 4 1 0 3 2 0" | proofs/.lake/build/bin/santa-check
+SANTA_CHECK="$PWD/proofs/.lake/build/bin/santa-check" node backend/test/diff.test.mjs 1000
+```
 
-## Credits and licences
+[CI](.github/workflows/proofs.yml) builds the checker and exercises 1,000 random cases. To reproduce the policy comparison, install `cedar-lean-cli` and `cvc5` on your path, then run [`bash backend/policies/prove.sh`](backend/policies/prove.sh).
+
+### <img src="web/public/assets/aws/AWSCloudFormation.svg" height="26" align="top" alt=""> Deploy your own stack
+
+The SAM template targets Node.js 22 and Linux x86-64. Use the bundled [Lambda checker](backend/bin/santa-check) or build a compatible executable from the proofs. With the AWS SAM CLI and credentials for your own account, run `sam build` and `sam deploy --guided` from `backend/`. This creates AWS resources that may incur charges.
+
+Map the stack outputs `ApiUrl`, `Region` and `UserPoolClientId` to `apiUrl`, `region` and `userPoolClientId` in `web/public/config.json`. Run `npm run build --prefix web` from the repository root and publish `web/dist/` to Amplify Hosting.
+
+## <img src="web/public/assets/emoji/scroll_3d.webp" height="31" align="top" alt=""> Credits and licences
 
 | Project | Licence | Used for |
 |---|---|---|
+| [Devicon](https://github.com/devicons/devicon) | [MIT](web/public/assets/tech/devicon-LICENSE.txt) | Node.js, JavaScript, React and Vite marks |
 | [Lean 4](https://lean-lang.org) | Apache-2.0 | The proofs and the `santa-check` binary |
 | [Cedar, cedar-spec and Cedar Analysis](https://github.com/cedar-policy) · [cvc5](https://cvc5.github.io) | Apache-2.0 · BSD-3 | Authorisation policies and their proof |
-| [Salt design system](https://www.saltdesignsystem.com) by J.P. Morgan | Apache-2.0 | Every component, the light and dark themes, layout and icons |
-| [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft | MIT | Every illustration on the site |
+| [Salt design system](https://www.saltdesignsystem.com) by J.P. Morgan | Apache-2.0 | UI components, light and dark themes, layout and icons |
+| [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft | MIT | Emoji on the site and README section icons |
 | [aws-icons](https://github.com/MKAbuMattar/aws-icons) | MIT | The official AWS architecture service icons, on the site and in this README |
 | [Shiki](https://shiki.style) with the official Lean 4 grammar and [Cedar grammar](https://github.com/cedar-policy/vscode-cedar) | MIT · Apache-2.0 | Code highlighting |
+| [Beautiful Mermaid](https://github.com/lukilabs/beautiful-mermaid) | MIT | Builds the AWS flow diagrams below the equations on both research pages |
 | [Motion](https://motion.dev) | MIT | Scroll-linked and layout animations |
 | [liquid-glass-react](https://github.com/rdev/liquid-glass-react) | MIT | The liquid-glass navigation bar |
 | [canvas-confetti](https://github.com/catdad/canvas-confetti) | ISC | Confetti when the draw succeeds and a card opens |
 | Open Sans, PT Mono, [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | OFL | Body text, code, and the wordmark |
+| [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) | OFL | Workshop headings and controls |
 | [Homemade Apple](https://fonts.google.com/specimen/Homemade+Apple) | Apache-2.0 | The handwritten names on the chits |
 | React, Vite · AWS SDK for JavaScript v3 | MIT · Apache-2.0 | The app and its AWS calls |
-| [shields.io](https://shields.io) · [Mermaid](https://mermaid.js.org) | CC0 · MIT | Badges and diagrams in this README |
+| [shields.io](https://shields.io) · [Mermaid](https://mermaid.js.org) | CC0 · MIT | README badges and diagram syntax |
 
-The Cedar logo is from [cedar-policy/cedar](https://github.com/cedar-policy/cedar) (Apache-2.0). The gift-box logo and the ribbon divider are our own drawings. The orange swoosh is a nod to AWS; it is not the AWS logo, which AWS's trademark guidelines say must not be altered or combined with other marks.
+The workshop uses [Lined Paper by Are Sundnes](https://transparenttextures.com/lined-paper.html) and [Felt by Atle Mo](https://www.transparenttextures.com/felt.html) from Subtle Patterns via Transparent Textures. The [AWS logo](https://commons.wikimedia.org/wiki/File:Amazon_Web_Services_Logo.svg) appears on Santa’s laptop. [KaTeX](https://katex.org/) renders the equations from the papers. Meera, Diya and Rohan are fictional examples with generated portraits.
 
-**AI tools used:** Claude Code (Anthropic) helped with research, the Lean proofs, the backend, the web app and this writeup. The team reviewed and ran all of the code.
+The [workshop](web/src/PixelWorkshop.jsx), [village](web/src/ExchangeVillage.jsx), [players](web/src/PlayerSprite.jsx), [mailbox](web/src/GiftMailbox.jsx) and [pixel icons](web/public/assets/pixel) are original artwork for Sorted. The Lean wordmark comes from [Lean](https://lean-lang.org/). The Cedar logo is from [cedar-policy/cedar](https://github.com/cedar-policy/cedar) (Apache-2.0). The [gift-box logo](web/public/assets/pixel/sorted-gift.svg) and [ribbon divider](docs/img/divider.svg) are our own drawings. The orange swoosh is a nod to AWS and is separate from the AWS logo.
 
-## Team
+## <img src="web/public/assets/emoji/busts_in_silhouette_3d.webp" height="31" align="top" alt=""> Team
 
-| Name | LinkedIn | Website |
-|---|---|---|
-| **Achyuth Jayadevan** | [<img alt="LinkedIn: achyuthjayadevan" src="https://img.shields.io/badge/LinkedIn-achyuthjayadevan-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/achyuthjayadevan/) | [<img alt="achyuth.dev" src="https://img.shields.io/badge/achyuth.dev-visit-b3261e?style=for-the-badge&logo=googlechrome&logoColor=white">](https://achyuth.dev/) |
-| **Aryan Kudva** | [<img alt="LinkedIn: aryan-kudva" src="https://img.shields.io/badge/LinkedIn-aryan--kudva-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/aryan-kudva) | [<img alt="aryankudva.com" src="https://img.shields.io/badge/aryankudva.com-visit-1f4d3a?style=for-the-badge&logo=googlechrome&logoColor=white">](https://www.aryankudva.com/) |
+| Photo | Name | LinkedIn | Website |
+|:---:|---|---|---|
+| [<img src="docs/img/team/achyuth.jpg" width="84" alt="Achyuth Jayadevan">](https://github.com/Achxy) | **Achyuth Jayadevan** | [<img alt="LinkedIn: achyuthjayadevan" src="https://img.shields.io/badge/LinkedIn-achyuthjayadevan-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/achyuthjayadevan/) | [<img alt="achyuth.dev" src="https://img.shields.io/badge/achyuth.dev-visit-b3261e?style=for-the-badge&logo=googlechrome&logoColor=white">](https://achyuth.dev/) |
+| [<img src="docs/img/team/aryan.webp" width="84" alt="Aryan Kudva">](https://www.aryankudva.com/) | **Aryan Kudva** | [<img alt="LinkedIn: aryan-kudva" src="https://img.shields.io/badge/LinkedIn-aryan--kudva-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/aryan-kudva) | [<img alt="aryankudva.com" src="https://img.shields.io/badge/aryankudva.com-visit-1f4d3a?style=for-the-badge&logo=googlechrome&logoColor=white">](https://www.aryankudva.com/) |
 
-<p align="center"><sub>Licence: MIT</sub></p>
+<p align="center"><sub><a href="LICENSE">MIT licence</a></sub></p>

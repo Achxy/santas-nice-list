@@ -1,0 +1,103 @@
+@import "@fontsource/pixelify-sans/latin-700.css";
+
+.app main:has(.account-page) { padding-bottom: 0; }
+.account-page {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 65px);
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding: 52px 24px 66px;
+  background: #104738 url("/assets/santa/felt.png");
+}
+.account {
+  display: grid;
+  gap: 18px;
+  color: #223552;
+  color-scheme: light;
+  font: 15px/1.5 "Open Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+.account-paper {
+  width: min(100%, 474px);
+  position: relative;
+  padding: clamp(24px, 4vw, 46px);
+  background: #fff8e6 url("/assets/santa/lined-paper.png");
+  box-shadow: 4px 5px #dfd2b4, 8px 10px #fcf1d6, 0 18px 44px #042d23b0;
+}
+.account-paper::before, .account-paper::after {
+  content: "";
+  position: absolute;
+  width: 78px;
+  height: 23px;
+  top: -5px;
+  left: -15px;
+  rotate: -29deg;
+  background: repeating-linear-gradient(45deg,#bc291f 0 9px,#fff5cf 9px 18px);
+  opacity: .93;
+}
+.account-paper::after { right: -15px; left: auto; rotate: 29deg; }
+.account-inline {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 2px dashed #bcad87;
+}
+.account-header { display: flex; align-items: center; gap: 14px; }
+.account-header img { width: clamp(42px, 5vw, 56px); image-rendering: pixelated; }
+.account .account-header :is(h1,h2) {
+  margin: 0;
+  font: 700 clamp(26px, 3vw, 34px)/1.04 "Pixelify Sans", monospace;
+  color: #153f36;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.account p { margin: 0; color: #475369; }
+.account fieldset, .account label {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: none;
+}
+.account label { gap: 6px; font-size: 14px; font-weight: 700; }
+.account input {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #8e8676;
+  border-bottom-width: 2px;
+  background: #fffdf4;
+  border-radius: 3px;
+  color: inherit;
+  font: 16px/1.5 "Open Sans", sans-serif;
+}
+.account input[name="code"] { font: 700 24px "PT Mono", monospace; letter-spacing: .24em; }
+.account small, .account-options { font-size: 13px; font-weight: 500; }
+.account button {
+  border: none;
+  background: transparent;
+  color: #134f42;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font: 700 14px/1.4 "Open Sans", sans-serif;
+  min-height: 36px;
+  padding: 0;
+}
+.account .account-submit {
+  margin-top: 4px;
+  padding: 12px 18px;
+  color: #fff9eb;
+  background: #b3261e;
+  box-shadow: 0 4px #76221d;
+  text-decoration: none;
+  font: 700 21px/1.2 "Pixelify Sans", monospace;
+}
+.account .account-submit:enabled:hover { background: #921e17; }
+.account .account-submit:enabled:active { transform: translateY(2px); box-shadow: 0 2px #76221d; }
+.account :is(button,input):focus-visible { outline: 3px solid #14745a; outline-offset: 3px; }
+.account button:disabled { opacity: .7; cursor: wait; }
+.account-options { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; align-items: center; }
+.account p[role="alert"] { color: #9b211d; font-weight: 650; }
+.account p[role="status"] { color: #115641; font-weight: 650; }

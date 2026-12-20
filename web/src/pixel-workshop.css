@@ -1,0 +1,360 @@
+@import "@fontsource/pixelify-sans/latin-600.css";
+@import "@fontsource/pixelify-sans/latin-700.css";
+
+/* The cabin is drawn on a logical 288 × 158 grid. The laptop decal and
+   handwritten ink use percentages of that grid to stay pinned at every size. */
+.setup {
+  --pixel: "Pixelify Sans", monospace;
+  --plum: #351c30;
+  --jam: #ac242c;
+  --biscuit: #ffcb69;
+  background-color: #104739;
+}
+.workshop,
+.pole-stage,
+.pole-lean {
+  background-color: #851d2e;
+  background-image: url(/assets/santa/nordic.svg);
+  background-size: 132px;
+  background-blend-mode: soft-light;
+}
+.workshop {
+  min-width: 0;
+  border-right: 4px solid #392236;
+}
+.workshop-inner {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: clamp(20px, 3vh, 38px) 0;
+  box-shadow: inset 0 0 24px #500f22;
+}
+.pole-stage {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  background: none;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pixel-scene {
+  position: relative;
+  width: min(94%, 77svh, 804px);
+  box-shadow:
+    0 0 0 2px #451d31,
+    0 0 0 4px #e4a653,
+    0 0 0 6px #551d2b,
+    0 10px #4a0c22aa;
+  background: var(--plum);
+}
+.pixel-scene canvas,
+.pocket-scene {
+  width: 100%;
+  display: block;
+  height: auto;
+  image-rendering: pixelated;
+}
+.pixel-scene img,
+.pixel-scene svg {
+  position: absolute;
+  pointer-events: none;
+}
+.pixel-laptop {
+  left: 20.65%;
+  width: 9.4%;
+  top: 75.7%;
+  filter: brightness(0) invert(1);
+}
+.pixel-board {
+  left: 70.4%;
+  top: 74.6%;
+  width: 26.2%;
+  height: 13.8%;
+}
+.workshop-note {
+  position: relative;
+  margin: 0;
+  padding: 12px 32px;
+  width: min(94%, 77svh, 804px);
+  rotate: 0deg;
+  background: #fff3cf;
+  color: #442636;
+  font: 600 clamp(16px, 1.35vw, 22px)/1.22 var(--pixel);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px #bb7847,
+    inset 0 0 0 5px #ffdd91,
+    0 3px #561730;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.workshop-note::before,
+.workshop-note::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #cf3c39;
+  top: 50%;
+  position: absolute;
+  left: 14px;
+  transform: translateY(-50%);
+  box-shadow:
+    -3px 0 #cf3c39,
+    3px 0 #cf3c39,
+    0 -3px #cf3c39,
+    0 3px #cf3c39;
+}
+.workshop-note::after {
+  right: 14px;
+  left: auto;
+}
+.pole-lean {
+  width: min(94%, 77svh, 804px);
+  min-width: 0;
+}
+.pole-lean .gift-prop {
+  border-radius: 0;
+  border: 2px solid #432036;
+  box-shadow: 0 3px #59192d;
+}
+.pole-lean .gift-prop pre {
+  max-height: 180px;
+  overflow: auto;
+}
+.pole-lean .gift-prop-head span {
+  font: 600 16px var(--pixel);
+}
+[data-mode="dark"] .pole-lean .gift-prop-head img {
+  filter: brightness(1.65) saturate(0.72);
+}
+.pocket-scene {
+  display: none;
+}
+.setup .setup-content {
+  box-shadow:
+    0 0 0 3px var(--plum),
+    0 6px 0 2px #ebc68f,
+    0 9px var(--plum),
+    8px 13px #0a282d85;
+}
+.setup-content::before,
+.setup-content::after {
+  width: 74px;
+  height: 20px;
+  top: -7px;
+  background: repeating-linear-gradient(45deg, #bb2535 0 8px, #fff0bd 8px 16px);
+  box-shadow: 0 2px #81343288;
+}
+.setup .setup-content h1 {
+  color: #153f39;
+  font: 700 clamp(34px, 3.35vw, 56px)/1.1 var(--pixel);
+  letter-spacing: -0.035em;
+  word-spacing: normal;
+  text-shadow: 2px 3px #f3d486;
+  margin: 10px 0 14px;
+}
+.setup .setup-content:has(.gift-rules) h1 {
+  font-size: clamp(27px, 2.6vw, 42px);
+}
+.setup .setup-kicker {
+  color: var(--jam);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+.setup .setup-progress button {
+  font: 600 17px/1.2 var(--pixel);
+  opacity: 0.77;
+  color: #685261;
+}
+.setup .setup-progress button.reached {
+  opacity: 1;
+  color: #123f36;
+}
+.setup .setup-progress button[aria-current] {
+  color: var(--jam);
+}
+.setup .setup-progress button img {
+  width: 39px;
+  image-rendering: pixelated;
+}
+.setup .setup-fields input:not([type="radio"], [type="checkbox"]) {
+  border: 2px solid #b69b78;
+  border-radius: 0;
+  background-color: #fffcf0;
+  box-shadow: inset 3px 3px #f7eacf;
+}
+.setup .setup-count output {
+  font:
+    700 25px "PT Mono",
+    monospace;
+}
+.setup .setup-count button,
+.setup .budget-options button,
+.setup .setup-nav button[type="submit"],
+.setup .map-node,
+.setup .gift-direction,
+.setup .gift-direction span,
+.setup .gift-exclusions li {
+  border-radius: 0;
+}
+.setup .setup-nav button[type="submit"],
+.setup .budget-options button[aria-pressed="true"] {
+  background: var(--jam);
+  border: 2px solid #551b31;
+  box-shadow:
+    inset 0 3px #e85245,
+    0 4px #551b31;
+}
+.setup .setup-nav button[type="submit"] {
+  font: 600 18px/1.2 var(--pixel);
+  padding: 12px 20px;
+}
+.setup .setup-count button {
+  border: 2px solid #54303a;
+  box-shadow:
+    inset 0 3px #fff7d5,
+    0 3px #542037;
+  background: #ffda85;
+  color: #432137;
+  font: 700 24px var(--pixel);
+}
+.setup .setup-count button:enabled:hover {
+  background: #ffbe54;
+}
+.setup .setup-nav button[type="submit"]:enabled:hover {
+  background: #97162e;
+}
+.setup .setup-nav button[type="submit"]:active,
+.setup .setup-count button:active {
+  translate: 0 3px;
+  box-shadow: none;
+}
+.setup .setup-nav {
+  margin-top: 22px;
+  padding-top: 18px;
+}
+.setup .map-node {
+  border-width: 2px;
+}
+.setup .map-node img {
+  image-rendering: pixelated;
+}
+.setup .map-giver[aria-pressed="true"] img {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup .setup-progress button[aria-current] img {
+    animation: pixel-hop 2.8s steps(3, end) infinite;
+  }
+  .setup .setup-progress button:hover img {
+    translate: 0 -3px;
+  }
+}
+@keyframes pixel-hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-5px);
+  }
+}
+@media (min-width: 861px) and (max-height: 790px) {
+  .workshop-inner {
+    padding-block: 14px;
+    gap: 11px;
+  }
+  .pole-lean .gift-prop pre {
+    max-height: 140px;
+  }
+  .pole-lean .gift-prop-head,
+  .pole-lean .gift-prop-note {
+    padding-block: 6px;
+  }
+  .pixel-scene,
+  .workshop-note,
+  .pole-lean {
+    width: min(94%, 69svh);
+  }
+  .setup .setup-content {
+    margin-block: 26px;
+    padding-block: 18px 24px;
+  }
+  .setup .setup-content h1 {
+    margin-block: 5px 9px;
+  }
+  .setup .setup-progress {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 860px) {
+  .pole-stage {
+    padding: 14px 0 9px;
+    gap: 12px;
+    background: #851d2e url(/assets/santa/nordic.svg) center/108px;
+    background-blend-mode: soft-light;
+  }
+  .pixel-scene,
+  .workshop-note {
+    width: min(94%, 478px);
+  }
+  .workshop-note {
+    font-size: 15px;
+    padding: 9px 26px;
+  }
+  .pole-lean {
+    width: 100%;
+    padding-top: 0;
+  }
+  .pole-lean .gift-prop .lean-editor {
+    max-height: 110px;
+  }
+  .pole-lean .gift-prop-note {
+    display: none;
+  }
+  .setup .setup-progress button {
+    font-size: 14px;
+  }
+  .setup .setup-progress button img {
+    width: 30px;
+  }
+  .setup .setup-content h1 {
+    font-size: clamp(27px, 7.8vw, 37px);
+  }
+  .setup .setup-count button {
+    width: 34px;
+    height: 34px;
+  }
+  .setup .setup-nav button[type="submit"] {
+    font-size: 16px;
+    padding: 12px;
+  }
+  .pole-lean .gift-prop-head {
+    gap: 8px;
+  }
+  .pocket-scene {
+    display: block;
+    width: min(28%, 100px);
+    margin-left: auto;
+  }
+  .pole-lean .gift-prop-head:has(.pocket-scene) {
+    padding-block: 2px;
+  }
+  .pole-lean .gift-prop-head span {
+    font-size: 14px;
+  }
+  .pole-lean .gift-prop-head:has(.pocket-scene) strong {
+    font-size: 11px;
+  }
+  .setup .map-node {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 368px) {
+  .pole-lean .gift-prop-head:has(.pocket-scene) strong {
+    display: none;
+  }
+  .setup .setup-progress button {
+    font-size: 12px;
+  }
+}
