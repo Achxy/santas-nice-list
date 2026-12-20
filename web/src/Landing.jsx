@@ -191,10 +191,14 @@ const CHITS = [
   ["Rohan", "Kolkata", "a nice notebook", "ribbon", "pine", 4],
 ];
 // A hand-filled gift tag: twine, punched eyelet, washi tape, a postage stamp with the city, and handwriting.
+export function TagTwine() {
+  return <svg className="gtag-twine" viewBox="0 0 60 40" aria-hidden><path d="M58 20c-14-2-20-14-34-12S4 22 2 34" /><path d="M58 20c-12 4-18 16-30 14S10 24 4 6" /></svg>;
+}
+
 function GiftTag({ t: [name, city, wish, emoji, paper, r] }) {
   return (
     <div className={`gtag-wrap ${paper}`} style={{ rotate: `${r}deg` }}>
-      <svg className="gtag-twine" viewBox="0 0 60 40" aria-hidden><path d="M58 20c-14-2-20-14-34-12S4 22 2 34" /><path d="M58 20c-12 4-18 16-30 14S10 24 4 6" /></svg>
+      <TagTwine />
       <span className="gtag-tape" />
       <div className="gtag">
         <span className="gtag-eyelet" />
