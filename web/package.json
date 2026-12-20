@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/homemade-apple": "^5.3.1",
     "@fontsource/open-sans": "^5.3.1",
     "@fontsource/pt-mono": "^5.3.1",
     "@salt-ds/core": "^1.77.0",
@@ -17,7 +18,7 @@
     "@salt-ds/lab": "^1.0.0-alpha.110",
     "@salt-ds/theme": "^1.50.0",
     "aws-icons": "^3.3.0",
-    "gsap": "^3.15.1",
+    "canvas-confetti": "^1.9.4",
     "liquid-glass-react": "^1.1.1",
     "motion": "^15.0.3",
     "react": "^19.3.1",

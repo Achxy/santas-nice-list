@@ -12,7 +12,7 @@ import LiquidGlass from "liquid-glass-react";
 import { Brand } from "./Brand.jsx";
 
 const up = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
-const scrollTo = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
+const scrollTo = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth" }); else { location.hash = ""; setTimeout(() => document.getElementById(id)?.scrollIntoView(), 120); } };
 
 /* Scroll-linked effects: they track the scrollbar in both directions and never pin or take over scrolling. */
 function useProgress(offset = ["start end", "end start"]) {
@@ -40,22 +40,22 @@ function Band({ items, tone = "red", reverse }) {
     </div>
   );
 }
-function Snow({ n = 36 }) {
+export function Snow({ n = 36 }) {
   return <div className="snow" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} style={{ left: `${(i * 97) % 100}%`, animationDelay: `${-(i * 1.7) % 14}s`, animationDuration: `${10 + (i % 7) * 2}s`, width: 3 + (i % 4) * 2, height: 3 + (i % 4) * 2, opacity: 0.35 + (i % 5) * 0.12 }} />)}</div>;
 }
 
 export function ModeToggle() {
   const [mode, setMode] = useMode();
   return (
-    <ToggleButton aria-label="Dark mode" selected={mode === "dark"} onChange={() => setMode(mode === "dark" ? "light" : "dark")} appearance="bordered">
+    <Button appearance="transparent" className="mode-btn" aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
       {mode === "dark" ? <LightIcon aria-hidden /> : <DarkIcon aria-hidden />}
-    </ToggleButton>
+    </Button>
   );
 }
 
-function Header() {
+export function Header() {
   const [top, setTop] = useState(true);
-  useEffect(() => { const on = () => setTop(scrollY < innerHeight * 0.8); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
+  useEffect(() => { const on = () => setTop(!location.hash.startsWith("#/tech") && scrollY < innerHeight * 0.8); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
   // Liquid glass by liquid-glass-react (MIT). It centres itself on top/left, so we pin its centre 40px from the top.
   return (
     <LiquidGlass className={`glassnav ${top ? "on-red" : ""}`} cornerRadius={999} padding="0" displacementScale={56} blurAmount={0.08} saturation={115} aberrationIntensity={1.6} elasticity={0.12} overLight={!top} style={{ position: "fixed", top: "42px", left: "50%", zIndex: 40 }}>
@@ -66,10 +66,11 @@ function Header() {
           <a href="#s-proof" onClick={scrollTo("s-proof")}>The proof</a>
           <a href="#s-private" onClick={scrollTo("s-private")}>Privacy</a>
           <a href="#s-aws" onClick={scrollTo("s-aws")}>AWS</a>
+          <a href="#/tech" className={location.hash.startsWith("#/tech") ? "on" : ""}>Technical breakdown</a>
         </nav>
         <FlexLayout gap={1} align="center">
           <ModeToggle />
-          <Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Sign in</Button>
+          <JudgeButton label="Test as a Judge" compact />
         </FlexLayout>
       </div>
     </LiquidGlass>
@@ -118,22 +119,24 @@ function HeroPreview() {
 const DECK = [["Meera", "Delhi"], ["Kabir", "Pune"], ["Diya", "Kochi"], ["Achu", "Bengaluru"], ["Rohan", "Hyderabad"], ["Anjali", "Chennai"], ["Farhan", "Mumbai"]];
 function Deck() {
   const [order, setOrder] = useState(DECK.map((_, i) => i));
-  const [n, setN] = useState(0);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { setOrder((o) => { const a = [...o]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }); setN((k) => k + 1); }, 2600);
+    const t = setInterval(() => setOrder((o) => { const a = [...o]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }), 2800);
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="deck" aria-label="Sealed cards being shuffled">
-      {order.map((i, pos) => (
-        <motion.div layout key={i} className="deck-card" transition={{ type: "spring", stiffness: 140, damping: 18 }} style={{ rotate: (pos - 3) * 3 }} whileHover={{ y: -18 }}>
-          <Text styleAs="label" color="secondary">{DECK[i][1]}</Text>
-          <div className="deck-name">{DECK[i][0]}</div>
-          <div className="deck-seal"><LockedIcon aria-hidden /> <span>gives to · sealed</span></div>
-        </motion.div>
-      ))}
-      <div className="deck-status"><span className="dot" /> Draw #{1000 + n} · Lean verified · sealed with AWS KMS</div>
+    <div className="deck-wrap">
+      <p className="deck-caption">Every draw is checked by a Lean&nbsp;4 proof, then each card is sealed to its giver with AWS&nbsp;KMS.</p>
+      <div className="deck" aria-label="Name chits being shuffled">
+        {order.map((i, pos) => (
+          <motion.div layout key={i} className="chit-paper" transition={{ type: "spring", stiffness: 140, damping: 18 }} style={{ rotate: (pos - 3) * 3.2 }} whileHover={{ y: -22, rotate: 0 }}>
+            <div className="chit-fold" />
+            <div className="chit-hand">{DECK[i][0]}</div>
+            <div className="chit-meta"><span>{DECK[i][1]}</span><span>No. {String(i + 1).padStart(2, "0")}</span></div>
+            <div className="chit-stamp">Sealed</div>
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -356,7 +359,7 @@ function Aws() {
   );
 }
 
-function Footer() {
+export function Footer() {
   const [ref, p] = useProgress(["start end", "end end"]);
   const y = useTransform(p, [0, 1], ["45%", "0%"]);
   const yPop = useTransform(p, [0, 1], [80, 0]), rPop = useTransform(p, [0, 1], [-30, 0]);

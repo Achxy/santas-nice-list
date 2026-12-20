@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+const SeatCtx = createContext(null);
 import {
   Avatar, Banner, BannerContent, Button, Card, Checkbox, Divider, Dropdown, FlexLayout, FormField, FormFieldLabel, FormFieldHelperText, GridLayout,
   Input, Link, MultilineInput, Option, Pill, Spinner, StackLayout, Step, Stepper, Tag, Text, ToggleButton, ToggleButtonGroup, Tabs, TabBar, TabList, Tab, TabTrigger,
@@ -6,13 +7,34 @@ import {
 import { AddUserIcon, ArrowRightIcon, CloseSmallIcon, LockedIcon, RemoveUserIcon, VisibleIcon } from "@salt-ds/icons";
 import { api, session, signIn, signUp, signOut, demo, demoLogin, usePersona } from "./api.js";
 import { E } from "./Widgets.jsx";
-import { ModeToggle } from "./Landing.jsx";
+import { ModeToggle, Snow } from "./Landing.jsx";
+import confetti from "canvas-confetti";
 import { Brand } from "./Brand.jsx";
 
 const go = (h) => (location.hash = h);
+const party = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#b3261e", "#e2b54a", "#1f4d3a", "#ffffff", "#ff9900"] }); };
+
+// Festive page header shared by every app screen: cranberry band, snow, Fluent 3D art, Bricolage title.
+function PageBand({ kicker, title, sub, art = ["christmas_tree", "wrapped_gift"], children }) {
+  return (
+    <div className="pageband">
+      <Snow n={26} />
+      <div className="wrap pageband-in">
+        <div>
+          {kicker && <div className="pageband-kicker">{kicker}</div>}
+          <h1 className="pageband-title">{title}</h1>
+          {sub && <p className="pageband-sub">{sub}</p>}
+          {children}
+        </div>
+        <div className="pageband-art" aria-hidden>{art.map((a, i) => <img key={a} src={E(a)} alt="" className={`art${i}`} />)}</div>
+      </div>
+      <SeatSlot />
+    </div>
+  );
+}
 const cat = (i) => `category-${[1, 5, 9, 13, 17, 3, 7, 11, 15, 19][i % 10]}`;
 
-export function JudgeButton({ label = "Enter as a judge", appearance = "solid" }) {
+export function JudgeButton({ label = "Enter as a judge", appearance = "solid", compact = false }) {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const enter = async () => {
     setBusy(true); setErr("");
@@ -22,7 +44,7 @@ export function JudgeButton({ label = "Enter as a judge", appearance = "solid" }
   return (
     <StackLayout gap={0.5} align="start">
       <Button sentiment="accented" appearance={appearance} onClick={enter} disabled={busy}>
-        {busy ? <><Spinner size="small" aria-label="loading" /> Setting up five accounts…</> : <>{label} <ArrowRightIcon aria-hidden /></>}
+        {busy ? <><Spinner size="small" aria-label="loading" /> {compact ? "Setting up…" : "Setting up five accounts…"}</> : <>{label} <ArrowRightIcon aria-hidden /></>}
       </Button>
       {err && <Text color="error" styleAs="label">{err}</Text>}
     </StackLayout>
@@ -43,22 +65,24 @@ function Top({ s }) {
   );
 }
 
+function SeatSlot() { const on = useContext(SeatCtx); return on ? <div className="wrap"><Seats onSwitch={on} /></div> : null; }
 function Seats({ onSwitch }) {
   const d = demo();
   if (!d) return null;
-  const cur = String(localStorage.getItem("santa.persona") || 0);
+  const cur = Number(localStorage.getItem("santa.persona") || 0);
   return (
-    <Card className="seats" variant="secondary">
-      <StackLayout gap={1}>
-        <FlexLayout justify="space-between" align="center" wrap>
-          <Text styleAs="h4">Judge mode: switch seats</Text>
-          <Text color="secondary" styleAs="label">Five real Cognito accounts. Each seat only ever sees its own sealed card.</Text>
-        </FlexLayout>
-        <ToggleButtonGroup value={cur} onChange={(e) => { usePersona(Number(e.currentTarget.value)); onSwitch(session()); }} aria-label="View the app as">
-          {d.personas.map((p, i) => <ToggleButton key={i} value={String(i)}><Avatar name={p.name.replace(" (judge)", "")} size={0.75} color={cat(i)} /> {p.name}</ToggleButton>)}
-        </ToggleButtonGroup>
-      </StackLayout>
-    </Card>
+    <div className="seats">
+      <div className="seats-head"><b>Judge mode</b><span>Pick a seat. Five real Cognito accounts, and each one only ever sees its own sealed card.</span></div>
+      <div className="seat-row">
+        {d.personas.map((p, i) => (
+          <button key={i} className={`seat ${i === cur ? "on" : ""}`} onClick={() => { usePersona(i); onSwitch(session()); }} style={{ rotate: `${[-3, 2, -1, 3, -2][i % 5]}deg` }}>
+            <span className="seat-hand">{p.name.replace(" (judge)", "")}</span>
+            <span className="seat-city">{p.name.includes("judge") ? "Judge · organiser" : p.city}</span>
+            {i === cur && <span className="seat-stamp">You're here</span>}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -75,6 +99,8 @@ function Auth({ onDone }) {
     <FormField><FormFieldLabel>{label}</FormFieldLabel><Input value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} inputProps={props} bordered /></FormField>
   );
   return (
+    <>
+    <PageBand kicker="Sorted" title="Join the exchange." sub="Sign in with Amazon Cognito, or skip all that if you're judging." art={["santa_claus", "wrapped_gift"]} />
     <div className="authbox">
       <StackLayout gap={3}>
         <Card>
@@ -101,6 +127,7 @@ function Auth({ onDone }) {
         </Card>
       </StackLayout>
     </div>
+    </>
   );
 }
 
@@ -109,7 +136,9 @@ function Groups() {
   useEffect(() => { api("GET", "/me/groups").then((r) => setG(r.data.groups ?? [])); }, []);
   return (
     <StackLayout gap={3}>
-      <div className="row-between"><Text styleAs="h1" className="app-title">Your exchanges</Text><Button sentiment="accented" onClick={() => go("#/app/new")}>New group <ArrowRightIcon aria-hidden /></Button></div>
+      <PageBand kicker="Your exchanges" title="Who's in the bowl this year?" sub="Every group you organise or belong to." art={["christmas_tree", "bell"]}>
+        <Button className="band-btn" onClick={() => go("#/app/new")}>Start a new exchange <ArrowRightIcon aria-hidden /></Button>
+      </PageBand>
       {!g ? <Spinner aria-label="loading" /> : g.length === 0 ? (
         <Card><StackLayout gap={2} align="center"><img src={E("christmas_tree")} width="88" alt="" /><Text>No groups yet. Start one and add your friends' emails.</Text><Button onClick={() => go("#/app/new")}>Start a group</Button></StackLayout></Card>
       ) : (
@@ -154,7 +183,7 @@ function NewGroup({ s }) {
   );
   return (
     <StackLayout gap={2}>
-      <Text styleAs="h1" className="app-title">New exchange</Text>
+      <PageBand kicker="New exchange" title="Fill the bowl." sub="Add your friends, set a budget, and tell us who mustn't draw whom. We'll do the rest, and nobody, not even you, will see the pairs." art={["card_file_box", "wrapped_gift"]} />
       <div className="cols2">
         <Card>
           <StackLayout gap={2}>
@@ -166,7 +195,7 @@ function NewGroup({ s }) {
             <Checkbox checked={plays} onChange={() => setPlays(!plays)} label="I'm playing too" />
             {plays && <FormField><FormFieldLabel>Your name</FormFieldLabel><Input bordered value={me} onChange={(e) => setMe(e.target.value)} inputProps={{ placeholder: "Achu" }} /></FormField>}
             <Divider variant="tertiary" />
-            <Text styleAs="h4">Friends</Text>
+            <FlexLayout gap={1} align="center"><img src={E("busts_in_silhouette")} width="36" alt="" /><Text styleAs="h4">Friends</Text></FlexLayout>
             {people.map((p, i) => (
               <FlexLayout key={i} gap={1} align="center">
                 <Input bordered className="grow" value={p.name} onChange={(e) => setPeople(people.map((q, j) => (j === i ? { ...q, name: e.target.value } : q)))} inputProps={{ placeholder: "Name", "aria-label": "Name" }} />
@@ -179,7 +208,7 @@ function NewGroup({ s }) {
         </Card>
         <Card>
           <StackLayout gap={2}>
-            <Text styleAs="h4">Family rules</Text>
+            <FlexLayout gap={1} align="center"><img src={E("balance_scale")} width="40" alt="" /><Text styleAs="h4">Family rules</Text></FlexLayout>
             <Text color="secondary">Who must not draw whom? Couples, siblings, last year's pair.</Text>
             <GridLayout columns={2} gap={1}>{sel("a", "Who…")}{sel("b", "…must not draw")}</GridLayout>
             <Checkbox checked={pick.both} onChange={() => setPick({ ...pick, both: !pick.both })} label="Both ways" />
@@ -189,7 +218,7 @@ function NewGroup({ s }) {
             ))}</FlexLayout>
             <Divider variant="tertiary" />
             {err && <Banner status="error"><BannerContent><Text>{err}</Text></BannerContent></Banner>}
-            <Button sentiment="accented" disabled={busy || roster.length < 3} onClick={create}>{busy ? "Creating…" : `Create group of ${roster.length}`}</Button>
+            <Button sentiment="accented" disabled={busy || roster.length < 3} onClick={create}>{busy ? "Wrapping it up…" : `Wrap it up: create a group of ${roster.length}`}</Button>
           </StackLayout>
         </Card>
       </div>
@@ -217,9 +246,9 @@ function Group({ id }) {
     setResult(null); setRun(0);
     const t = setInterval(() => setRun((k) => Math.min(k + 1, 3)), 450);
     const r = await api("POST", `/groups/${id}/draw`);
-    clearInterval(t); setRun(4); setResult(r.data); load();
+    clearInterval(t); setRun(4); setResult(r.data); if (r.data?.status === "drawn") party(); load();
   };
-  const reveal = async () => { const r = await api("GET", `/groups/${id}/assignment`); setMine(r.data); setTimeout(() => setOpen(true), 50); };
+  const reveal = async () => { const r = await api("GET", `/groups/${id}/assignment`); setMine(r.data); setTimeout(() => { setOpen(true); if (r.data?.recipient) party(); }, 50); };
   const doPeek = async (idx) => { const r = await api("GET", `/groups/${id}/assignment/${idx}`); setPeek({ status: r.status, ...r.data }); };
   const saveWish = async () => { await api("PUT", `/groups/${id}/wishlist`, { wishlist: wish.split("\n").map((x) => x.trim()).filter(Boolean) }); setSaved(true); setTimeout(() => setSaved(false), 2000); load(); };
   const doDrop = async (idx) => { const r = await api("POST", `/groups/${id}/dropout`, { member: idx }); setDrop(r.data); load(); };
@@ -228,10 +257,7 @@ function Group({ id }) {
   const stage = (i) => (run > i ? "completed" : run === i ? "inprogress" : "pending");
   return (
     <StackLayout gap={2}>
-      <StackLayout gap={0}>
-        <FlexLayout gap={1} wrap><Tag variant="secondary" category={g.isOrganizer ? 3 : 10}>{g.isOrganizer ? "Organiser" : "Member"}</Tag><Tag variant="secondary">₹{g.budget} budget</Tag><Tag variant="secondary">Swap on {g.exchangeDate}</Tag></FlexLayout>
-        <Text styleAs="h1" className="app-title">{g.name}</Text>
-      </StackLayout>
+      <PageBand kicker={`${g.isOrganizer ? "You organise this" : "You're in this"} · ₹${g.budget} budget · swap on ${g.exchangeDate}`} title={g.name} art={g.status === "drawn" ? ["love_letter", "party_popper"] : ["envelope", "christmas_tree"]} />
       <div className="cols2">
         <StackLayout gap={2}>
           {g.me && (
@@ -258,7 +284,7 @@ function Group({ id }) {
           {g.isOrganizer && (
             <Card>
               <StackLayout gap={2}>
-                <div className="row-between"><Text styleAs="h4">Run the draw</Text>{g.status === "drawn" && <Tag category={3} variant="secondary">Drawn · Lean verified</Tag>}</div>
+                <div className="row-between"><FlexLayout gap={1} align="center"><img src={E("sparkles")} width="36" alt="" /><Text styleAs="h4">Run the draw</Text></FlexLayout>{g.status === "drawn" && <Tag category={3} variant="secondary">Drawn · Lean verified</Tag>}</div>
                 <Text color="secondary">Runs an AWS Step Functions workflow. You'll never see the pairs.</Text>
                 <Stepper orientation="vertical">
                   {STEPS.map(([k, d], i) => <Step key={k} label={k} description={d} stage={run === -1 ? (g.status === "drawn" ? "completed" : "pending") : stage(i)} status={impossible && run === 4 && i > 0 ? "error" : undefined} />)}
@@ -274,7 +300,7 @@ function Group({ id }) {
           {g.me && (
             <Card>
               <StackLayout gap={1}>
-                <Text styleAs="h4">Your wishlist</Text>
+                <FlexLayout gap={1} align="center"><img src={E("scroll")} width="36" alt="" /><Text styleAs="h4">Your wishlist</Text></FlexLayout>
                 <FormField><FormFieldLabel>One idea per line</FormFieldLabel>
                   <MultilineInput bordered rows={4} value={wish} onChange={(e) => setWish(e.target.value)} textAreaProps={{ placeholder: "Filter coffee beans\nA good paperback" }} />
                   <FormFieldHelperText>Only the person who drew you will see it.</FormFieldHelperText></FormField>
@@ -286,7 +312,7 @@ function Group({ id }) {
         <StackLayout gap={2}>
           <Card>
             <StackLayout gap={1}>
-              <Text styleAs="h4">People ({g.members.filter((m) => m.active).length})</Text>
+              <FlexLayout gap={1} align="center"><img src={E("busts_in_silhouette")} width="36" alt="" /><Text styleAs="h4">People ({g.members.filter((m) => m.active).length})</Text></FlexLayout>
               {g.members.map((m) => (
                 <div key={m.idx} className="row-between" style={{ opacity: m.active ? 1 : 0.5, padding: "6px 0" }}>
                   <FlexLayout gap={1} align="center"><Avatar name={m.name.replace(" (judge)", "")} size={1} color={cat(m.idx)} />
@@ -301,7 +327,7 @@ function Group({ id }) {
           {g.status === "drawn" && (
             <Card>
               <StackLayout gap={1}>
-                <FlexLayout gap={1} align="center"><LockedIcon aria-hidden /><Text styleAs="h4">Try to peek</Text></FlexLayout>
+                <FlexLayout gap={1} align="center"><img src={E("detective")} width="40" alt="" /><Text styleAs="h4">Try to peek</Text></FlexLayout>
                 <Text color="secondary">Ask the API for someone else's card. Amazon Verified Permissions decides.</Text>
                 <FlexLayout gap={1} wrap>{others.map((m) => <Button key={m.idx} appearance="bordered" onClick={() => doPeek(m.idx)}>{m.name}'s card</Button>)}</FlexLayout>
                 {peek && <Banner status={peek.status === 403 ? "error" : "success"}><BannerContent><pre className="json">{`HTTP ${peek.status}\n${JSON.stringify({ error: peek.error, decision: peek.decision, determiningPolicies: peek.determiningPolicies }, null, 2)}`}</pre></BannerContent></Banner>}
@@ -322,5 +348,5 @@ export default function AppShell({ hash }) {
   else if (parts[0] === "new") view = <NewGroup s={s} />;
   else if (parts[0] === "g" && parts[1]) view = <Group key={s.email} id={parts[1]} />;
   else view = <Groups />;
-  return <div className="app"><Top s={s} /><main><div className="wrap">{s && <Seats onSwitch={setS} />}{view}</div></main></div>;
+  return <div className="app"><Top s={s} /><main><SeatCtx.Provider value={s ? setS : null}><div className="wrap app-col">{view}</div></SeatCtx.Provider></main></div>;
 }
