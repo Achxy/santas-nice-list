@@ -338,13 +338,78 @@ img { display: block; }
 .seats { margin-top: 30px; }
 .seats-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 14px; color: #ffffffcc; margin-bottom: 14px; }
 .seats-head b { color: #fff; font: 700 14px "Open Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
-.seat-row { display: flex; gap: 14px; flex-wrap: wrap; }
-.seat { position: relative; display: grid; gap: 2px; text-align: left; border: 0; cursor: pointer; padding: 14px 18px 12px; min-width: 150px; color: #23324f; background: #fbf6ea; border-radius: 4px; box-shadow: 0 14px 22px -14px rgba(30,0,0,.6); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
-.seat:hover { transform: translateY(-4px); }
-.seat.on { outline: 3px solid var(--fx-gold); outline-offset: 3px; }
-.seat-hand { font: 400 20px/1.3 "Homemade Apple", cursive; }
-.seat-city { font: 600 10px "Open Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8a7f6c; }
-.seat-stamp { position: absolute; right: -8px; top: -10px; padding: 2px 7px; border: 2px solid var(--fx-red); border-radius: 4px; background: #fbf6ea; color: var(--fx-red); font: 800 9px "Open Sans", sans-serif; letter-spacing: .16em; text-transform: uppercase; rotate: 8deg; }
+/* Judge seats use the same cut paper and postage as the landing page. */
+.seat-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+.seat.gtag-wrap { width: 100%; height: 108px; padding: 0; background: none; border: none; text-align: left; cursor: pointer; transition: transform .2s; }
+.seat:hover, .seat:focus-visible { transform: translateY(-5px); z-index: 4; }
+.seat:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+.seat .gtag { clip-path: polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%); align-items: center; padding: 12px 14px 12px 35px; gap: 4px; }
+.seat .gtag::after { left: 17px; }
+.seat .gtag-eyelet { width: 10px; height: 10px; top: calc(50% - 5px); left: 13px; background: var(--fx-red); }
+.seat .gtag-twine { width: 47px; left: -29px; }
+.seat .gtag-twine path:first-child { stroke: #f7be56; }
+.seat .gtag-tape { width: 52px; height: 17px; top: -7px; right: 15px; }
+.seat .gtag-name { font-size: 23px; line-height: 1.6; }
+.seat .gtag-lbl { font-size: 9px; letter-spacing: .09em; line-height: 1.3; }
+.app .gtag-stamp { align-self: center; }
+.app .gtag-stamp-in { width: 42px; padding: 5px; }
+.app .gtag-stamp-in img { width: 32px; height: 32px; }
+.seat.gtag-wrap[aria-pressed=true] { --tag-bg: #ffe29a; --tag-ink: #23324f; --tag-lbl: #8e321e; }
+.seat-stamp { position: absolute; left: 20px; top: -10px; padding: 3px 6px; border: 2px solid var(--fx-red); border-radius: 4px; background: #fbf6ea; color: var(--fx-red); font: 800 9px "Open Sans", sans-serif; letter-spacing: .1em; text-transform: uppercase; rotate: -5deg; z-index: 3; }
+
+.exchange .pageband { padding: 36px 0 20px; overflow-wrap: anywhere; }
+.exchange .pageband-art .art0 { width: 155px; right: 72px; top: -6px; }
+.exchange .pageband-art .art1 { width: 126px; top: 12px; right: -10px; }
+.exchange .art2 { width: 74px; right: 62px; bottom: -9px; rotate: 12deg; animation-delay: -2s; }
+.exchange .art3 { width: 50px; left: -8px; top: 2px; animation-delay: -4s; }
+.exchange-heading { display: flex; gap: 14px; align-items: center; margin: 3px 0 7px; }
+.exchange-heading .saltText { font: 750 23px/1.15 "Bricolage Grotesque Variable", sans-serif; letter-spacing: -.03em; }
+.exchange-heading .gtag-stamp { transform: rotate(-7deg); }
+.member-art { width: 38px; height: 38px; margin-right: 5px; }
+.exchange .row-between { flex-wrap: wrap; }
+.exchange .cols2 > * { min-width: 0; overflow-wrap: anywhere; }
+.app .exchange .reveal-card { border-top: 0; background-image: repeating-linear-gradient(115deg, #c53a30 0 15px, #fff4db 15px 24px, #327157 24px 39px, #fff4db 39px 48px); background-size: 100% 6px; background-repeat: no-repeat; }
+.winter-post { width: min(100%, 330px); aspect-ratio: 2.6; position: relative; }
+.winter-post img { position: absolute; filter: drop-shadow(0 9px 7px #32190729); }
+.winter-post img:nth-child(1) { width: 32%; bottom: 2%; left: 0; rotate: -9deg; }
+.winter-post img:nth-child(2) { width: 42%; left: 28%; bottom: -8%; rotate: -5deg; z-index: 1; }
+.winter-post img:nth-child(3) { width: 38%; bottom: 2%; right: 0; rotate: 7deg; }
+.winter-post img:nth-child(4) { width: 18%; right: 17%; bottom: 0; z-index: 2; rotate: 9deg; }
+.winter-post img:nth-child(5) { width: 13%; left: 22%; top: 0; }
+
+@media (max-width: 1090px) {
+  .seat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 24px; }
+}
+@media (max-width: 760px) {
+  .exchange .pageband-art { display: block; position: absolute; right: 0; bottom: 0; width: 78px; height: 72px; }
+  .exchange .pageband-title { padding-right: 82px; font-size: clamp(29px, 8vw, 38px); }
+  .exchange .pageband-art .art0 { width: 72px; right: 8px; top: 0; }
+  .exchange .pageband-art .art1, .exchange .art3 { display: none; }
+  .exchange .art2 { width: 38px; right: 0; bottom: -2px; }
+}
+@media (max-width: 680px) {
+  .seat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+  .seat.gtag-wrap { height: 88px; }
+  .seat .gtag { padding: 10px 9px 8px 27px; }
+  .seat .gtag-name { font-size: clamp(15px, 4.5vw, 21px); }
+  .seat .gtag-lbl { font-size: 8px; }
+  .seat .gtag-stamp-in { width: 28px; padding: 3px; }
+  .seat .gtag-stamp-in img { width: 22px; height: 22px; }
+  .seat .gtag-tape { width: 32px; right: 6px; }
+  .seat-stamp { font-size: 8px; left: 12px; }
+  .app .topbar-in { gap: 6px; flex-wrap: wrap; height: auto; padding-block: 10px; }
+  .app .topbar-in .account-name { display: none; }
+  .app .topbar-in .brand { font-size: 20px; }
+}
+@media (max-width: 370px) {
+  .app .topbar-in { justify-content: center; }
+  .seat .gtag-stamp { display: none; }
+  .seat .gtag { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pageband-art img { animation: none; }
+  .seat.gtag-wrap, .winter-post img { transition: none; }
+}
 .app .saltCard { border-top: 3px solid var(--fx-red); }
 .app .cols2 > :nth-child(2) .saltCard { border-top-color: var(--fx-pine); }
 .reveal-card img { width: 120px; }

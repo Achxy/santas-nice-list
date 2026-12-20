@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState } from "react";
 const SeatCtx = createContext(null);
 import {
-  Avatar, Banner, BannerContent, Button, Card, Checkbox, Divider, Dropdown, FlexLayout, FormField, FormFieldLabel, FormFieldHelperText, GridLayout,
+  Banner, BannerContent, Button, Card, Checkbox, Divider, Dropdown, FlexLayout, FormField, FormFieldLabel, FormFieldHelperText, GridLayout,
   Input, Link, MultilineInput, Option, Pill, Spinner, StackLayout, Step, Stepper, Tag, Text, ToggleButton, ToggleButtonGroup, Tabs, TabBar, TabList, Tab, TabTrigger,
 } from "@salt-ds/core";
 import { AddUserIcon, ArrowRightIcon, CloseSmallIcon, LockedIcon, RemoveUserIcon, VisibleIcon } from "@salt-ds/icons";
 import { api, session, signIn, signUp, signOut, demo, demoLogin, usePersona } from "./api.js";
 import { E } from "./Widgets.jsx";
-import { ModeToggle, Snow } from "./Landing.jsx";
+import { ModeToggle, Snow, TagTwine } from "./Landing.jsx";
 import confetti from "canvas-confetti";
 import { Brand } from "./Brand.jsx";
 import { AnimatePresence, motion } from "motion/react";
@@ -36,7 +36,16 @@ function PageBand({ kicker, title, sub, art = ["christmas_tree", "wrapped_gift"]
     </div>
   );
 }
-const cat = (i) => `category-${[1, 5, 9, 13, 17, 3, 7, 11, 15, 19][i % 10]}`;
+const seatArt = ["wrapped_gift", "ribbon", "bell", "christmas_tree", "snowman"];
+const papers = ["cream", "kraft", "pine", "cream", "kraft"];
+
+function Stamp({ art }) {
+  return <span className="gtag-stamp" aria-hidden><span className="gtag-stamp-in"><img src={E(art)} alt="" /></span></span>;
+}
+
+function SectionTitle({ art, children }) {
+  return <div className="exchange-heading"><Stamp art={art} /><Text styleAs="h4">{children}</Text></div>;
+}
 
 function Top({ s }) {
   return (
@@ -44,7 +53,7 @@ function Top({ s }) {
       <Brand />
       <FlexLayout gap={1} align="center">
         {s && <Link href="#/app" color="secondary" underline="never">My groups</Link>}
-        {s && <Text color="secondary" styleAs="label">{s.name || s.email}</Text>}
+        {s && <Text className="account-name" color="secondary" styleAs="label">{s.name || s.email}</Text>}
         <ModeToggle />
         {s && <Button appearance="bordered" onClick={() => { signOut(); location.hash = "#/app"; location.reload(); }}>Sign out</Button>}
       </FlexLayout>
@@ -62,9 +71,17 @@ function Seats({ onSwitch }) {
       <div className="seats-head"><b>Judge mode</b><span>Pick a seat. Five real Cognito accounts, and each one only ever sees its own sealed card.</span></div>
       <div className="seat-row">
         {d.personas.map((p, i) => (
-          <button key={i} className={`seat ${i === cur ? "on" : ""}`} onClick={() => { usePersona(i); onSwitch(session()); }} style={{ rotate: `${[-3, 2, -1, 3, -2][i % 5]}deg` }}>
-            <span className="seat-hand">{p.name.replace(" (judge)", "")}</span>
-            <span className="seat-city">{p.name.includes("judge") ? "Judge · organiser" : p.city}</span>
+          <button key={i} aria-pressed={i === cur} className={`seat gtag-wrap ${papers[i]}`} onClick={() => { usePersona(i); onSwitch(session()); }} style={{ rotate: `${[-3, 2, -1, 3, -2][i % 5]}deg` }}>
+            <TagTwine />
+            <span className="gtag-tape" />
+            <span className="gtag">
+              <span className="gtag-eyelet" />
+              <span className="gtag-body">
+                <span className="gtag-name">{p.name.replace(" (judge)", "")}</span>
+                <span className="gtag-lbl">{p.name.includes("judge") ? "Judge · organiser" : p.city}</span>
+              </span>
+              <Stamp art={seatArt[i]} />
+            </span>
             {i === cur && <span className="seat-stamp">You're here</span>}
           </button>
         ))}
@@ -337,14 +354,20 @@ function Group({ id }) {
   const impossible = result?.status === "impossible";
   const stage = (i) => (run > i ? "completed" : run === i ? "inprogress" : "pending");
   return (
-    <StackLayout gap={2}>
-      <PageBand kicker={`${g.isOrganizer ? "You organise this" : "You're in this"} · ₹${g.budget} budget · swap on ${g.exchangeDate}`} title={g.name} art={g.status === "drawn" ? ["love_letter", "party_popper"] : ["envelope", "christmas_tree"]} />
+    <StackLayout gap={2} className="exchange">
+      <PageBand kicker={`${g.isOrganizer ? "You organise this" : "You're in this"} · ₹${g.budget} budget · swap on ${g.exchangeDate}`} title={g.name} art={g.status === "drawn" ? ["santa_claus", "party_popper", "wrapped_gift", "sparkles"] : ["santa_claus", "christmas_tree", "wrapped_gift", "sparkles"]} />
       <div className="cols2">
         <StackLayout gap={2}>
           {g.me && (
             <Card className="reveal-card">
               <StackLayout gap={2} align="center">
-                <img src={E(open ? "love_letter" : "envelope")} alt="" className={open ? "open" : ""} />
+                <div className="winter-post" aria-hidden>
+                  <img src={E("snowman")} alt="" />
+                  <img src={E(open ? "love_letter" : "envelope")} alt="" className={open ? "open" : ""} />
+                  <img src={E("christmas_tree")} alt="" />
+                  <img src={E("wrapped_gift")} alt="" />
+                  <img src={E("sparkles")} alt="" />
+                </div>
                 {mine?.recipient ? (
                   <StackLayout gap={1} align="center">
                     <Text color="secondary">You're buying for</Text>
@@ -365,7 +388,7 @@ function Group({ id }) {
           {g.isOrganizer && (
             <Card>
               <StackLayout gap={2}>
-                <div className="row-between"><FlexLayout gap={1} align="center"><img src={E("sparkles")} width="36" alt="" /><Text styleAs="h4">Run the draw</Text></FlexLayout>{g.status === "drawn" && <Tag category={3} variant="secondary">Drawn · Lean verified</Tag>}</div>
+                <div className="row-between"><SectionTitle art="party_popper">Run the draw</SectionTitle>{g.status === "drawn" && <Tag category={3} variant="secondary">Drawn · Lean verified</Tag>}</div>
                 <Text color="secondary">Runs an AWS Step Functions workflow. You'll never see the pairs.</Text>
                 <Stepper orientation="vertical">
                   {STEPS.map(([k, d], i) => <Step key={k} label={k} description={d} stage={run === -1 ? (g.status === "drawn" ? "completed" : "pending") : stage(i)} status={impossible && run === 4 && i > 0 ? "error" : undefined} />)}
@@ -381,7 +404,7 @@ function Group({ id }) {
           {g.me && (
             <Card>
               <StackLayout gap={1}>
-                <FlexLayout gap={1} align="center"><img src={E("scroll")} width="36" alt="" /><Text styleAs="h4">Your wishlist</Text></FlexLayout>
+                <SectionTitle art="scroll">Your wishlist</SectionTitle>
                 <FormField><FormFieldLabel>One idea per line</FormFieldLabel>
                   <MultilineInput bordered rows={4} value={wish} onChange={(e) => setWish(e.target.value)} textAreaProps={{ placeholder: "Filter coffee beans\nA good paperback" }} />
                   <FormFieldHelperText>Only the person who drew you will see it.</FormFieldHelperText></FormField>
@@ -393,22 +416,22 @@ function Group({ id }) {
         <StackLayout gap={2}>
           <Card>
             <StackLayout gap={1}>
-              <FlexLayout gap={1} align="center"><img src={E("busts_in_silhouette")} width="36" alt="" /><Text styleAs="h4">People ({g.members.filter((m) => m.active).length})</Text></FlexLayout>
+              <SectionTitle art="scarf">People ({g.members.filter((m) => m.active).length})</SectionTitle>
               {g.members.map((m) => (
                 <div key={m.idx} className="row-between" style={{ opacity: m.active ? 1 : 0.5, padding: "6px 0" }}>
-                  <FlexLayout gap={1} align="center"><Avatar name={m.name.replace(" (judge)", "")} size={1} color={cat(m.idx)} />
+                  <FlexLayout gap={1} align="center"><img className="member-art" src={E(seatArt[m.idx % seatArt.length])} alt="" />
                     <StackLayout gap={0}><Text style={{ textDecoration: m.active ? "none" : "line-through" }}><strong>{m.name}</strong>{m.isMe && !m.name.includes("(you") && !m.name.includes("judge") && " (you)"}</Text><Text styleAs="label" color="secondary">{m.hasWishlist ? "Wishlist added" : "No wishlist yet"}</Text></StackLayout></FlexLayout>
                   {g.isOrganizer && m.active && g.status === "drawn" && <Button appearance="transparent" sentiment="negative" onClick={() => doDrop(m.idx)}>Drops out</Button>}
                 </div>
               ))}
               {drop && (drop.error ? <Banner status="error"><BannerContent><Text>{drop.error}</Text></BannerContent></Banner> : <Banner status="success"><BannerContent><Text>{drop.dropout} is out. Repair: <strong>{drop.method}</strong>, {drop.changed} card{drop.changed === 1 ? "" : "s"} changed, re-checked by Lean ({drop.theorem}). Nobody was told who had whom.</Text></BannerContent></Banner>)}
-              {g.exclusions.length > 0 && <><Divider variant="tertiary" /><Text styleAs="h4">Family rules</Text><FlexLayout gap={1} wrap>{g.exclusions.map(([a, b], k) => <Tag key={k} bordered>{g.members[a]?.name} can’t draw {g.members[b]?.name}</Tag>)}</FlexLayout></>}
+              {g.exclusions.length > 0 && <><Divider variant="tertiary" /><SectionTitle art="bell">Family rules</SectionTitle><FlexLayout gap={1} wrap>{g.exclusions.map(([a, b], k) => <Tag key={k} bordered>{g.members[a]?.name} can’t draw {g.members[b]?.name}</Tag>)}</FlexLayout></>}
             </StackLayout>
           </Card>
           {g.status === "drawn" && (
             <Card>
               <StackLayout gap={1}>
-                <FlexLayout gap={1} align="center"><img src={E("detective")} width="40" alt="" /><Text styleAs="h4">Try to peek</Text></FlexLayout>
+                <SectionTitle art="detective">Try to peek</SectionTitle>
                 <Text color="secondary">Ask the API for someone else's card. Amazon Verified Permissions decides.</Text>
                 <FlexLayout gap={1} wrap>{others.map((m) => <Button key={m.idx} appearance="bordered" onClick={() => doPeek(m.idx)}>{m.name}'s card</Button>)}</FlexLayout>
                 {peek && <Banner status={peek.status === 403 ? "error" : "success"}><BannerContent><pre className="json">{`HTTP ${peek.status}\n${JSON.stringify({ error: peek.error, decision: peek.decision, determiningPolicies: peek.determiningPolicies }, null, 2)}`}</pre></BannerContent></Banner>}
