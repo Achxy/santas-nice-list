@@ -1,0 +1,14 @@
+name: proofs
+on: [push, pull_request]
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs
+      - name: Differential test (JS engine vs Lean-verified checker)
+        run: |
+          cp proofs/.lake/build/bin/santa-check backend/bin/santa-check
+          node backend/test/diff.test.mjs 1000

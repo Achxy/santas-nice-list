@@ -34,6 +34,7 @@ export async function unseal(b64, context) {
   return JSON.parse(Buffer.from(r.Plaintext).toString());
 }
 
+const NAMES = Object.fromEntries((process.env.POLICY_NAMES ?? "").split(",").filter(Boolean).map((kv) => kv.split("=")));
 const U = (email) => ({ entityType: "Santa::User", entityId: email });
 /** Ask Amazon Verified Permissions (Cedar) for a decision. */
 export async function authorize(email, action, resource, group) {
@@ -57,7 +58,7 @@ export async function authorize(email, action, resource, group) {
     resource: res,
     entities: { entityList },
   }));
-  return { decision: r.decision, policies: (r.determiningPolicies ?? []).map((p) => p.policyId), errors: r.errors };
+  return { decision: r.decision, policies: (r.determiningPolicies ?? []).map((p) => NAMES[p.policyId] ?? p.policyId), errors: r.errors };
 }
 
 export const json = (statusCode, body) => ({ statusCode, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

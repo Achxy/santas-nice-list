@@ -44,7 +44,7 @@ export const handler = async (event) => {
     const f = await unseal(event.sealed, inflightCtx(groupId));
     const lean = leanCheckDraw(f, forbidden);
     if (lean.valid !== true) throw new Error("LeanRejected");
-    return { ...event, leanVerified: true, theorem: lean.theorem, cycles: cycleLengths(f) };
+    return { ...event, leanVerified: true, theorem: lean.theorem, cycles: [] }; // cycle shape stays private
   }
   if (step === "seal") {
     const { g, active } = await load(groupId);
@@ -66,8 +66,8 @@ export const handler = async (event) => {
       ExpressionAttributeNames: { "#s": "status" },
       ExpressionAttributeValues: { ":s": "drawn", ":c": commitment, ":ss": sealedSalt, ":v": version,
         ":d": { method: event.method, attempts: event.attempts, leanVerified: event.leanVerified, theorem: event.theorem,
-                cycles: event.cycles, at: new Date().toISOString(), n: active.length } } });
-    return { groupId, status: "drawn", commitment, method: event.method, attempts: event.attempts, leanVerified: true, cycles: event.cycles };
+                at: new Date().toISOString(), n: active.length } } });
+    return { groupId, status: "drawn", commitment, method: event.method, attempts: event.attempts, leanVerified: true };
   }
   throw new Error("unknown step " + step);
 };

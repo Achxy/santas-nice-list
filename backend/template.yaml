@@ -222,6 +222,12 @@ Resources:
       Environment:
         Variables:
           STATE_MACHINE_ARN: !Ref DrawStateMachine
+          POLICY_NAMES: !Sub
+            - "${A}=giver-reads-own-assignment,${B}=nobody-else-reads-assignments,${C}=members-view-group,${D}=organiser-runs-draw"
+            - A: !GetAtt PolicyGiverReadsOwnAssignment.PolicyId
+              B: !GetAtt PolicyNobodyElseReadsAssignments.PolicyId
+              C: !GetAtt PolicyMembersViewGroup.PolicyId
+              D: !GetAtt PolicyOrganiserRunsDraw.PolicyId
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - KMSEncryptPolicy: { KeyId: !Ref SealKey }

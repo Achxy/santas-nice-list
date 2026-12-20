@@ -195,7 +195,7 @@ function Group({ id, s }) {
                 <div key={k} className={`step ${run > i ? "done" : run === i ? "run" : ""} ${result?.status === "impossible" && i > 0 && run === 4 ? "fail" : ""}`}><span className="dot" /><b className="mono" style={{ fontSize: 13 }}>{k}</b><span className="hint">{d}</span></div>
               ))}</div>
               {result?.status === "impossible" && <div className="deny"><b>No valid draw exists.</b><br />{result.certificate.givers.join(", ")} can only give to {result.certificate.recipients.join(", ") || "nobody"}. Certificate {result.certificate.leanVerified ? "verified by Lean (Santa.checkHall_sound)" : "not verified"}. Remove a rule and try again.</div>}
-              {result?.status === "drawn" && <div className="allow">Drawn with {result.method} in {result.attempts} attempt{result.attempts === 1 ? "" : "s"}. Lean verdict: valid.<br />Loops in the draw: {result.cycles?.join(" + ")} people</div>}
+              {result?.status === "drawn" && <div className="allow">Drawn with {result.method} in {result.attempts} attempt{result.attempts === 1 ? "" : "s"}. Lean verdict: valid. Every card is now sealed to its giver.</div>}
               {result?.error && <p className="err">{result.error} {result.cause}</p>}
               <button className="btn red" style={{ marginTop: 12 }} onClick={doDraw} disabled={run >= 0 && run < 4}>{g.status === "drawn" ? "Re-draw" : "Run the draw"}</button>
               {g.commitment && <div style={{ marginTop: 16 }}><div className="eyebrow">Draw fingerprint (SHA-256)</div><div className="hash">{g.commitment}</div></div>}
