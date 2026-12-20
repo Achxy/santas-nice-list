@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform, useSpring } from "motion/react";
 import {
   Avatar, Banner, BannerContent, Button, Card, Display1, Display3, Divider, FlexLayout, GridLayout, H2, H3, Link, StackLayout, Step, Stepper,
   Tabs, TabBar, TabList, Tab, TabTrigger, TabPanel, Table, THead, TBody, TR, TH, TD, Tag, Text, ToggleButton,
@@ -11,6 +11,36 @@ import { useMode } from "./main.jsx";
 
 const up = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 const scrollTo = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
+
+/* Scroll-linked effects: they track the scrollbar in both directions and never pin or take over scrolling. */
+function useProgress(offset = ["start end", "end start"]) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset });
+  return [ref, scrollYProgress];
+}
+function Word({ p, range, children }) {
+  const o = useTransform(p, range, [0.18, 1]);
+  const y = useTransform(p, range, [8, 0]);
+  return <motion.span style={{ opacity: o, y, display: "inline-block" }}>{children}&nbsp;</motion.span>;
+}
+export function ScrollWords({ text, className, as = "h2" }) {
+  const [ref, p] = useProgress(["start 0.92", "start 0.4"]);
+  const words = text.split(" ");
+  const Tag = motion[as];
+  return <Tag ref={ref} className={`scrollwords ${className || ""}`}>{words.map((w, i) => <Word key={i} p={p} range={[i / words.length, (i + 1) / words.length]}>{w}</Word>)}</Tag>;
+}
+function Band({ items, tone = "red", reverse }) {
+  const [ref, p] = useProgress();
+  const x = useTransform(p, [0, 1], reverse ? ["-28%", "0%"] : ["0%", "-28%"]);
+  return (
+    <div ref={ref} className={`band-mq ${tone}`} aria-hidden>
+      <motion.div className="band-track" style={{ x }}>{[...items, ...items, ...items].map((t, i) => <span key={i}>{t}<i>✻</i></span>)}</motion.div>
+    </div>
+  );
+}
+function Snow({ n = 36 }) {
+  return <div className="snow" aria-hidden>{Array.from({ length: n }, (_, i) => <i key={i} style={{ left: `${(i * 97) % 100}%`, animationDelay: `${-(i * 1.7) % 14}s`, animationDuration: `${10 + (i % 7) * 2}s`, width: 3 + (i % 4) * 2, height: 3 + (i % 4) * 2, opacity: 0.35 + (i % 5) * 0.12 }} />)}</div>;
+}
 
 export function ModeToggle() {
   const [mode, setMode] = useMode();
@@ -43,10 +73,16 @@ function Header() {
 
 const PEOPLE = [["Achu", "Bengaluru", 1], ["Meera", "Delhi", 5], ["Kabir", "Pune", 9], ["Diya", "Kochi", 13], ["Rohan", "Hyderabad", 17]];
 function HeroPreview() {
+  const [ref, p] = useProgress(["start start", "end start"]);
+  const yCard = useTransform(p, [0, 1], [0, -60]);
+  const yGift = useTransform(p, [0, 1], [0, -220]), rGift = useTransform(p, [0, 1], [-6, 18]);
+  const yTree = useTransform(p, [0, 1], [0, -120]);
+  const yBell = useTransform(p, [0, 1], [0, -320]), rBell = useTransform(p, [0, 1], [10, -25]);
   return (
-    <div className="preview">
-      <motion.img className="pv-gift" src={E("wrapped_gift")} alt="" animate={{ y: [0, -12, 0], rotate: [-4, 2, -4] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
-      <motion.img className="pv-tree" src={E("christmas_tree")} alt="" animate={{ y: [0, 10, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} />
+    <motion.div ref={ref} className="preview" style={{ y: yCard }}>
+      <motion.img className="pv-gift" src={E("wrapped_gift")} alt="" style={{ y: yGift, rotate: rGift }} />
+      <motion.img className="pv-tree" src={E("christmas_tree")} alt="" style={{ y: yTree }} />
+      <motion.img className="pv-bell" src={E("bell")} alt="" style={{ y: yBell, rotate: rBell }} />
       <motion.div {...up} transition={{ ...up.transition, delay: 0.1 }}>
         <Card className="pv-card" elevation="raised">
           <StackLayout gap={2}>
@@ -70,13 +106,14 @@ function HeroPreview() {
       <motion.div className="pv-deny" {...up} transition={{ ...up.transition, delay: 0.35 }}>
         <Banner status="error"><BannerContent><Text><strong>Organiser tried to peek.</strong> 403, denied by Cedar policy <code>nobody-else-reads-assignments</code>.</Text></BannerContent></Banner>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
 function Hero() {
   return (
     <section className="hero">
+      <Snow />
       <div className="wrap hero-grid">
         <motion.div {...up}>
           <StackLayout gap={3}>
@@ -96,14 +133,27 @@ function Hero() {
   );
 }
 
+const CHITS = [["Achu", "Bengaluru", -4], ["Meera", "Delhi", 3], ["Kabir", "Pune", -2], ["Diya", "Kochi", 5], ["Aryan", "Hyderabad", -3], ["Farhan", "Mumbai", 2], ["Anjali", "Chennai", -5], ["Rohan", "Kolkata", 4]];
+function ChitDrift() {
+  const [ref, p] = useProgress();
+  const x1 = useTransform(p, [0, 1], ["4%", "-22%"]);
+  const x2 = useTransform(p, [0, 1], ["-24%", "2%"]);
+  const row = (k) => [...CHITS, ...CHITS].slice(k, k + 10).map(([n, c, r], i) => <div key={i} className="chit-card" style={{ rotate: `${r}deg` }}><b>{n}</b><span>{c}</span></div>);
+  return (
+    <div ref={ref} className="chit-drift" aria-hidden>
+      <motion.div className="chit-row" style={{ x: x1 }}>{row(0)}</motion.div>
+      <motion.div className="chit-row" style={{ x: x2 }}>{row(3)}</motion.div>
+    </div>
+  );
+}
 function Story() {
   return (
-    <section className="band">
+    <section className="band story-band">
       <div className="wrap story-grid">
         <motion.div {...up}>
           <StackLayout gap={2}>
             <Text styleAs="label" color="secondary">Who it's for</Text>
-            <H2 className="sec-title">The class group chat, five Decembers later.</H2>
+            <ScrollWords className="sec-title" text="The class group chat, five Decembers later." />
             <Text>In Indian colleges the game is simple: names on chits, a bowl, a week of secret gifts, and a reveal at the Christmas party. Then everyone graduates and moves away. There's no bowl any more, so somebody has to "just do the draw", which means somebody knows everything.</Text>
             <Text>Big platforms have struggled with this too. RedditGifts, which once matched more than 250,000 people, shut down in 2021, and Imgur dropped its Secret Santa in 2024, citing privacy (<Link href="https://www.npr.org/2024/12/23/nx-s1-5235596/reddit-secret-santa-gift-exchange-christmas">NPR</Link>).</Text>
           </StackLayout>
@@ -116,6 +166,7 @@ function Story() {
           </Card>
         </motion.div>
       </div>
+      <ChitDrift />
     </section>
   );
 }
@@ -138,7 +189,7 @@ function Problems() {
       <div className="wrap">
         <motion.div {...up}><StackLayout gap={1} className="sec-head">
           <Text styleAs="label" color="secondary">The problem</Text>
-          <H2 className="sec-title">Three ways a Secret Santa goes wrong.</H2>
+          <ScrollWords className="sec-title" text="Three ways a Secret Santa goes wrong." />
           <Text color="secondary">The organisers' brief names the hard part: a valid draw when some pairs are off-limits, then a late dropout handled without revealing anything. Each tab runs the real maths.</Text>
         </StackLayout></motion.div>
         <Tabs value={tab} onChange={(_, v) => setTab(v)}>
@@ -171,7 +222,7 @@ function Proof() {
       <div className="wrap">
         <motion.div {...up}><StackLayout gap={1} className="sec-head">
           <Text styleAs="label" color="secondary">The proof</Text>
-          <H2 className="sec-title">Lean checks the draw before anyone sees it.</H2>
+          <ScrollWords className="sec-title" text="Lean checks the draw before anyone sees it." />
           <Text color="secondary">The code that proposes a draw is ordinary JavaScript and doesn't have to be trusted. Every proposal goes through a checker written and proven in Lean&nbsp;4, compiled to a native binary and run inside AWS Lambda. If Lean says no, nothing is stored. Across 3,000 random groups, the JavaScript and the Lean binary agreed every time.</Text>
         </StackLayout></motion.div>
         <div className="two">
@@ -196,7 +247,7 @@ function Privacy() {
       <div className="wrap">
         <motion.div {...up}><StackLayout gap={1} className="sec-head">
           <Text styleAs="label" color="secondary">No peeking</Text>
-          <H2 className="sec-title">Even the organiser can't see who drew whom.</H2>
+          <ScrollWords className="sec-title" text="Even the organiser can't see who drew whom." />
           <Text color="secondary">Every card is encrypted with AWS KMS, bound to its giver. Every read goes through Amazon Verified Permissions, which evaluates these Cedar policies. Ask for someone else's card and you get the actual decision back.</Text>
         </StackLayout></motion.div>
         <div className="two">
@@ -242,7 +293,7 @@ function Aws() {
       <div className="wrap">
         <motion.div {...up}><StackLayout gap={1} className="sec-head">
           <Text styleAs="label" color="secondary">Built on AWS</Text>
-          <H2 className="sec-title">Lean all the way down.</H2>
+          <ScrollWords className="sec-title" text="Lean all the way down." />
           <Text color="secondary">AWS proves Cedar in Lean. We prove the draw in Lean. Cedar's analyser, also written in Lean, checks our access policy. Everything is serverless and costs nothing when nobody's drawing.</Text>
         </StackLayout></motion.div>
         <GridLayout columns={{ xs: 1, sm: 2, lg: 5 }} gap={2}>
@@ -260,23 +311,30 @@ function Aws() {
 }
 
 function Footer() {
+  const [ref, p] = useProgress(["start end", "end end"]);
+  const y = useTransform(p, [0, 1], ["45%", "0%"]);
+  const yPop = useTransform(p, [0, 1], [80, 0]), rPop = useTransform(p, [0, 1], [-30, 0]);
   return (
-    <footer className="footer">
+    <footer ref={ref} className="finale">
       <div className="wrap">
-        <motion.div {...up} className="cta">
-          <img src={E("party_popper")} alt="" width="88" />
-          <Display3 as="h2">Get the gang back in one bowl.</Display3>
-          <FlexLayout gap={1} wrap justify="center"><JudgeButton /><Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Start your own group</Button></FlexLayout>
-        </motion.div>
-        <Divider />
-        <GridLayout columns={{ xs: 1, md: 3 }} gap={4} className="credits">
-          <StackLayout gap={1}><Text styleAs="h4">Sorted</Text><Text color="secondary">Built for AWS Winter Hacks 2026 (WeMakeDevs × AWS Builder Center). Proofs live in <code>proofs/</code>, policies in <code>backend/policies/</code>.</Text></StackLayout>
-          <StackLayout gap={1}><Text styleAs="h4">Built with</Text><Text color="secondary">
-            <Link href="https://www.saltdesignsystem.com">Salt design system</Link> by J.P. Morgan (Apache-2.0) · <Link href="https://lean-lang.org">Lean 4</Link> (Apache-2.0) · <Link href="https://www.cedarpolicy.com">Cedar</Link> and its <Link href="https://github.com/cedar-policy/vscode-cedar">grammar</Link> (Apache-2.0) · <Link href="https://shiki.style">Shiki</Link> (MIT) · <Link href="https://motion.dev">Motion</Link> (MIT)</Text></StackLayout>
-          <StackLayout gap={1}><Text styleAs="h4">Assets</Text><Text color="secondary">
-            <Link href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji 3D</Link> by Microsoft (MIT) · <Link href="https://github.com/MKAbuMattar/aws-icons">AWS architecture icons</Link> via aws-icons (MIT) · Open Sans and PT Mono (OFL)</Text></StackLayout>
-        </GridLayout>
+        <div className="finale-cta">
+          <motion.img src={E("party_popper")} alt="" width="104" style={{ y: yPop, rotate: rPop }} />
+          <h2>Get the gang back <em>in one bowl.</em></h2>
+          <FlexLayout gap={1} wrap justify="center" className="finale-btns"><JudgeButton /><Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Start your own group</Button></FlexLayout>
+        </div>
+        <div className="finale-credits">
+          <div><h5>Sorted</h5><p>Built for AWS Winter Hacks 2026 (WeMakeDevs × AWS Builder Center). Proofs live in <code>proofs/</code>, policies in <code>backend/policies/</code>.</p></div>
+          <div><h5>Built with</h5><ul>
+            <li><a href="https://www.saltdesignsystem.com">Salt design system</a> · J.P. Morgan · Apache-2.0</li>
+            <li><a href="https://lean-lang.org">Lean 4</a> · Apache-2.0</li><li><a href="https://www.cedarpolicy.com">Cedar</a> and its <a href="https://github.com/cedar-policy/vscode-cedar">grammar</a> · Apache-2.0</li>
+            <li><a href="https://shiki.style">Shiki</a> · MIT</li><li><a href="https://motion.dev">Motion</a> · MIT</li></ul></div>
+          <div><h5>Assets</h5><ul>
+            <li><a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji 3D</a> · Microsoft · MIT</li>
+            <li><a href="https://github.com/MKAbuMattar/aws-icons">AWS architecture icons</a> · aws-icons · MIT</li>
+            <li>Open Sans, PT Mono · OFL</li></ul></div>
+        </div>
       </div>
+      <motion.div className="wordmark" style={{ y }} aria-hidden>Sorted<i>.</i></motion.div>
     </footer>
   );
 }
@@ -285,7 +343,13 @@ export default function Landing() {
   return (
     <div className="landing">
       <Header />
-      <main><Hero /><Story /><Problems /><Proof /><Privacy /><Aws /></main>
+      <main>
+        <Hero />
+        <Band items={["theorem Santa.check_iff", "theorem Santa.checkHall_sound", "theorem Santa.Dropout.splice_valid", "3,000 random groups agree"]} />
+        <Story /><Problems /><Proof />
+        <Band tone="pine" reverse items={["forbid unless resource.giver == principal", "KMS context = giver", "SHA-256 commitment", "Lean all the way down"]} />
+        <Privacy /><Aws />
+      </main>
       <Footer />
     </div>
   );
