@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "motion/react";
 import {
   Avatar, Banner, BannerContent, Button, Card, Display1, Display3, Divider, FlexLayout, GridLayout, H2, H3, Link, StackLayout, Step, Stepper,
@@ -52,15 +52,17 @@ export function ModeToggle() {
 }
 
 function Header() {
+  const [top, setTop] = useState(true);
+  useEffect(() => { const on = () => setTop(scrollY < innerHeight * 0.8); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
   return (
-    <header className="topbar">
+    <header className={`topbar ${top ? "on-red" : ""}`}>
       <div className="wrap topbar-in">
         <a className="brand" href="#"><img src={E("wrapped_gift")} alt="" />Sorted</a>
         <nav className="topnav">
-          <Link href="#s-problem" onClick={scrollTo("s-problem")} color="secondary" underline="never">The problem</Link>
-          <Link href="#s-proof" onClick={scrollTo("s-proof")} color="secondary" underline="never">The proof</Link>
-          <Link href="#s-private" onClick={scrollTo("s-private")} color="secondary" underline="never">Privacy</Link>
-          <Link href="#s-aws" onClick={scrollTo("s-aws")} color="secondary" underline="never">AWS</Link>
+          <a href="#s-problem" onClick={scrollTo("s-problem")}>The problem</a>
+          <a href="#s-proof" onClick={scrollTo("s-proof")}>The proof</a>
+          <a href="#s-private" onClick={scrollTo("s-private")}>Privacy</a>
+          <a href="#s-aws" onClick={scrollTo("s-aws")}>AWS</a>
         </nav>
         <FlexLayout gap={1} align="center">
           <ModeToggle />
@@ -110,23 +112,64 @@ function HeroPreview() {
   );
 }
 
-function Hero() {
+const DECK = [["Meera", "Delhi"], ["Kabir", "Pune"], ["Diya", "Kochi"], ["Achu", "Bengaluru"], ["Rohan", "Hyderabad"], ["Anjali", "Chennai"], ["Farhan", "Mumbai"]];
+function Deck() {
+  const [order, setOrder] = useState(DECK.map((_, i) => i));
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { setOrder((o) => { const a = [...o]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }); setN((k) => k + 1); }, 2600);
+    return () => clearInterval(t);
+  }, []);
   return (
-    <section className="hero">
-      <Snow />
-      <div className="wrap hero-grid">
-        <motion.div {...up}>
-          <StackLayout gap={3}>
-            <Tag variant="secondary" bordered className="hero-tag">AWS Winter Hacks 2026 · Secret Santa, Sorted</Tag>
-            <Display1 as="h1" className="hero-title">Secret Santa, <span className="accent">proven.</span></Display1>
-            <Text className="lede">Remember the chits in a bowl? Sorted runs the same game for friends who've moved to different cities. A Lean&nbsp;4 proof checks every draw, and nobody, not even the organiser, can see who drew whom.</Text>
-            <FlexLayout gap={1} wrap>
-              <JudgeButton />
-              <Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Start your own group <ArrowRightIcon aria-hidden /></Button>
-            </FlexLayout>
-            <Text styleAs="label" color="secondary">Judges: one click, no sign-up. You get five real accounts and a ready group.</Text>
+    <div className="deck" aria-label="Sealed cards being shuffled">
+      {order.map((i, pos) => (
+        <motion.div layout key={i} className="deck-card" transition={{ type: "spring", stiffness: 140, damping: 18 }} style={{ rotate: (pos - 3) * 3 }} whileHover={{ y: -18 }}>
+          <Text styleAs="label" color="secondary">{DECK[i][1]}</Text>
+          <div className="deck-name">{DECK[i][0]}</div>
+          <div className="deck-seal"><LockedIcon aria-hidden /> <span>gives to · sealed</span></div>
+        </motion.div>
+      ))}
+      <div className="deck-status"><span className="dot" /> Draw #{1000 + n} · Lean verified · sealed with AWS KMS</div>
+    </div>
+  );
+}
+
+function Hero() {
+  const [ref, p] = useProgress(["start start", "end start"]);
+  const yTitle = useTransform(p, [0, 1], [0, -120]);
+  const yDeck = useTransform(p, [0, 1], [0, 80]);
+  return (
+    <section ref={ref} className="hero-red">
+      <Snow n={44} />
+      <div className="wrap hero-red-in">
+        <motion.h1 className="mega" style={{ y: yTitle }}>
+          {["Secret", "Santa,"].map((w, i) => <motion.span key={w} className="mega-w" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.1 + i * 0.08, ease: [0.2, 0.9, 0.1, 1] }}>{w}</motion.span>)}
+          <br />
+          <motion.span className="mega-w gold" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.3, ease: [0.2, 0.9, 0.1, 1] }}>proven.</motion.span>
+        </motion.h1>
+        <motion.div className="hero-red-row" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }}>
+          <p>Remember the chits in a bowl? Sorted runs the same game for friends who've moved to different cities. A Lean&nbsp;4 proof checks every draw, and nobody, not even the organiser, can see who drew whom.</p>
+          <StackLayout gap={1} align="start" className="hero-red-ctas">
+            <JudgeButton label="Enter as a judge, no sign-up" />
+            <Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Start your own group <ArrowRightIcon aria-hidden /></Button>
           </StackLayout>
         </motion.div>
+      </div>
+      <motion.div style={{ y: yDeck }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 1 }}><Deck /></motion.div>
+    </section>
+  );
+}
+
+function Peek() {
+  return (
+    <section className="sec">
+      <div className="wrap hero-grid">
+        <motion.div {...up}><StackLayout gap={2}>
+          <Text styleAs="label" color="secondary">What happens when you press draw</Text>
+          <ScrollWords className="sec-title" text="Four steps on AWS, and nobody sees the pairs." />
+          <Text color="secondary">The draw is an AWS Step Functions workflow. It checks a draw is possible, shuffles with a secure random generator, asks the Lean-verified checker, then seals every card to its giver with AWS KMS. When the organiser asks for someone else's card, Amazon Verified Permissions says no.</Text>
+        </StackLayout></motion.div>
         <HeroPreview />
       </div>
     </section>
@@ -345,9 +388,7 @@ export default function Landing() {
       <Header />
       <main>
         <Hero />
-        <Band items={["theorem Santa.check_iff", "theorem Santa.checkHall_sound", "theorem Santa.Dropout.splice_valid", "3,000 random groups agree"]} />
-        <Story /><Problems /><Proof />
-        <Band tone="pine" reverse items={["forbid unless resource.giver == principal", "KMS context = giver", "SHA-256 commitment", "Lean all the way down"]} />
+        <Peek /><Story /><Problems /><Proof />
         <Privacy /><Aws />
       </main>
       <Footer />
