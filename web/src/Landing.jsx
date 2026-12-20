@@ -8,6 +8,8 @@ import { ArrowRightIcon, DarkIcon, LightIcon, LockedIcon } from "@salt-ds/icons"
 import { E, Code, HatWidget, HallWidget, SpliceWidget, LEAN, CEDAR, DENY } from "./Widgets.jsx";
 import { JudgeButton } from "./AppShell.jsx";
 import { useMode } from "./main.jsx";
+import LiquidGlass from "liquid-glass-react";
+import { Brand } from "./Brand.jsx";
 
 const up = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
 const scrollTo = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
@@ -54,10 +56,11 @@ export function ModeToggle() {
 function Header() {
   const [top, setTop] = useState(true);
   useEffect(() => { const on = () => setTop(scrollY < innerHeight * 0.8); on(); addEventListener("scroll", on, { passive: true }); return () => removeEventListener("scroll", on); }, []);
+  // Liquid glass by liquid-glass-react (MIT). It centres itself on top/left, so we pin its centre 40px from the top.
   return (
-    <header className={`topbar ${top ? "on-red" : ""}`}>
-      <div className="wrap topbar-in">
-        <a className="brand" href="#"><img src={E("wrapped_gift")} alt="" />Sorted</a>
+    <LiquidGlass className={`glassnav ${top ? "on-red" : ""}`} cornerRadius={999} padding="0" displacementScale={56} blurAmount={0.08} saturation={115} aberrationIntensity={1.6} elasticity={0.12} overLight={!top} style={{ position: "fixed", top: "42px", left: "50%", zIndex: 40 }}>
+      <div className="glassnav-in">
+        <Brand />
         <nav className="topnav">
           <a href="#s-problem" onClick={scrollTo("s-problem")}>The problem</a>
           <a href="#s-proof" onClick={scrollTo("s-proof")}>The proof</a>
@@ -69,7 +72,7 @@ function Header() {
           <Button appearance="bordered" onClick={() => (location.hash = "#/app")}>Sign in</Button>
         </FlexLayout>
       </div>
-    </header>
+    </LiquidGlass>
   );
 }
 

@@ -132,7 +132,9 @@ Liberti & Raimondi, *The Secret Santa Problem* (AAIM 2008) · Mauw, Radomirović
 - [Shiki](https://shiki.style) (MIT) with the official Lean 4 grammar and the official [Cedar grammar](https://github.com/cedar-policy/vscode-cedar) (Apache-2.0): code highlighting
 - [aws-icons](https://github.com/MKAbuMattar/aws-icons) (MIT): the official AWS architecture service icons
 - [Motion](https://motion.dev) (MIT): scroll-in and float animations
-- Open Sans and PT Mono (OFL), the open fonts Salt ships with
+- Open Sans and PT Mono (OFL), the open fonts Salt ships with; [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL) for the wordmark
+- [liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT): the liquid-glass navigation bar
+- The gift-box logo is our own drawing. Its orange ribbon is a nod to AWS; it is not the AWS logo, which AWS's trademark guidelines say must not be altered or combined with other marks
 - React, Vite (MIT) · AWS SDK for JavaScript v3 (Apache-2.0)
 
 **AI tools used:** Claude Code (Anthropic) helped with research, the Lean proofs, the backend, the web app and this writeup. All code was reviewed and run by the team.

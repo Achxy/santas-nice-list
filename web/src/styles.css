@@ -161,3 +161,22 @@ img { display: block; }
 .topbar.on-red .saltButton, .topbar.on-red .saltToggleButton { --saltButton-text-color: #fff; --saltButton-borderColor: #ffffffb3; --saltButton-background: transparent; --saltButton-background-hover: #ffffff1f; --saltButton-text-color-hover: #fff; --saltToggleButton-text-color: #fff; color: #fff; border-color: #ffffffb3; }
 .topbar.on-red .saltIcon { --saltIcon-color: #fff; }
 @media (max-width: 820px) { .deck-card { width: 130px; height: 180px; margin: 0 -22px; padding: 12px } .deck-name { font-size: 22px } .deck-seal span { display: none } .deck-status { font-size: 10px } }
+
+/* brand: Bricolage Grotesque (OFL) for the wordmark only */
+.wordmark-sm { font: 800 26px/1 "Bricolage Grotesque Variable", "Open Sans", sans-serif; font-variation-settings: "opsz" 96, "wdth" 92; letter-spacing: -.045em; }
+.wordmark-sm i { font-style: normal; color: #ff9900; }
+.brand { gap: 8px; }
+.wordmark { font-family: "Bricolage Grotesque Variable", "Open Sans", sans-serif !important; font-variation-settings: "opsz" 96, "wdth" 88; }
+.wordmark i { color: #ff990088 !important; }
+
+/* liquid glass nav */
+.glassnav { width: min(1120px, calc(100vw - 32px)); }
+.glassnav-in { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 60px; padding: 0 10px 0 20px; width: min(1120px, calc(100vw - 32px)); color: var(--salt-content-primary-foreground); }
+.glassnav.on-red .glassnav-in, .glassnav.on-red .glassnav-in a { color: #fff; }
+.glassnav .topnav a { text-decoration: none; font-size: 14px; color: inherit; opacity: .85; }
+.glassnav .topnav a:hover { opacity: 1; }
+.glassnav.on-red .saltButton, .glassnav.on-red .saltToggleButton { --saltButton-text-color: #fff; --saltButton-borderColor: #ffffffb3; --saltButton-background: transparent; --saltButton-background-hover: #ffffff1f; --saltButton-text-color-hover: #fff; color: #fff; border-color: #ffffffb3; }
+.glassnav.on-red .saltIcon { --saltIcon-color: #fff; }
+.glassnav .saltButton, .glassnav .saltToggleButton { border-radius: 999px; }
+.hero-red { margin-top: 0; padding-top: 110px; }
+@media (max-width: 820px) { .glassnav-in { height: 54px; padding: 0 8px 0 14px; } }

@@ -5,6 +5,7 @@ import "@fontsource/open-sans/600.css";
 import "@fontsource/open-sans/700.css";
 import "@fontsource/open-sans/800.css";
 import "@fontsource/pt-mono/400.css";
+import "@fontsource-variable/bricolage-grotesque";
 import "@salt-ds/theme/index.css";
 import "@salt-ds/theme/css/theme-next.css";
 import "./styles.css";

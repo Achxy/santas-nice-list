@@ -7,6 +7,7 @@ import { AddUserIcon, ArrowRightIcon, CloseSmallIcon, LockedIcon, RemoveUserIcon
 import { api, session, signIn, signUp, signOut, demo, demoLogin, usePersona } from "./api.js";
 import { E } from "./Widgets.jsx";
 import { ModeToggle } from "./Landing.jsx";
+import { Brand } from "./Brand.jsx";
 
 const go = (h) => (location.hash = h);
 const cat = (i) => `category-${[1, 5, 9, 13, 17, 3, 7, 11, 15, 19][i % 10]}`;
@@ -31,7 +32,7 @@ export function JudgeButton({ label = "Enter as a judge", appearance = "solid" }
 function Top({ s }) {
   return (
     <header className="topbar"><div className="wrap topbar-in">
-      <a className="brand" href="#"><img src={E("wrapped_gift")} alt="" />Sorted</a>
+      <Brand />
       <FlexLayout gap={1} align="center">
         {s && <Link href="#/app" color="secondary" underline="never">My groups</Link>}
         {s && <Text color="secondary" styleAs="label">{s.name || s.email}</Text>}
