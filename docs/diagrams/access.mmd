@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant U as <img src='../../web/public/assets/friends/meera.webp'/>Meera
+  participant G as <img src='../../web/public/assets/aws/AmazonAPIGateway.svg'/>API Gateway
+  participant L as <img src='../../web/public/assets/aws/AWSLambda.svg'/>Lambda
+  participant P as <img src='../../web/public/assets/aws/AmazonVerifiedPermissions.svg'/>Verified Permissions
+  participant K as <img src='../../web/public/assets/aws/AWSKeyManagementService.svg'/>KMS
+  U->>G: Request a card
+  G->>L: Verified email
+  L->>P: ReadAssignment
+  alt Meera’s own card
+    P-->>L: ALLOW
+    L->>K: Decrypt with group ID and giver
+    K-->>L: Recipient index
+    L-->>U: Name and wishlist
+  else Another player’s card
+    P-->>L: DENY
+    L-->>U: HTTP 403 · no decryption
+  end

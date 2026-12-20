@@ -1,0 +1,10 @@
+flowchart LR
+  JS["<img src='../../web/public/assets/tech/nodejs.svg'/>Node.js<br/>Search for a draw"]
+  Valid["<img src='../../web/public/assets/tech/lean.svg'/>santa-check<br/>check_iff"]
+  Hall["<img src='../../web/public/assets/tech/lean.svg'/>santa-check<br/>checkHall_sound"]
+  Seal["<img src='../../web/public/assets/aws/AWSKeyManagementService.svg'/>AWS KMS<br/>Seal the cards"]
+  Reject["<img src='../../web/public/assets/aws/AWSLambda.svg'/>Lambda<br/>Report the conflict"]
+  JS -->|Proposed draw| Valid
+  JS -->|Hall certificate| Hall
+  Valid -->|Valid| Seal
+  Hall -->|Impossible| Reject

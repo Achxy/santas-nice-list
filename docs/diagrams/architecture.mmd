@@ -1,0 +1,26 @@
+flowchart TD
+  Host["<img src='../../web/public/assets/aws/AWSAmplify.svg'/>AWS Amplify<br/>Serve the app"]
+  User["<img src='../../web/public/assets/pixel/aws/browser.svg'/>Browser<br/>Join an exchange"]
+  Auth["<img src='../../web/public/assets/aws/AmazonCognito.svg'/>Cognito<br/>Issue ID token"]
+  API["<img src='../../web/public/assets/aws/AmazonAPIGateway.svg'/>API Gateway<br/>Validate ID token"]
+  Fn["<img src='../../web/public/assets/aws/AWSLambda.svg'/>API Lambda<br/>Handle requests"]
+  Permit["<img src='../../web/public/assets/aws/AmazonVerifiedPermissions.svg'/>Verified Permissions<br/>Apply Cedar policies"]
+  Cedar["<img src='../img/cedar.svg'/>Cedar<br/>Policy rules"]
+  Steps["<img src='../../web/public/assets/aws/AWSStepFunctions.svg'/>Step Functions<br/>Run the draw"]
+  Draw["<img src='../../web/public/assets/aws/AWSLambda.svg'/>Draw Lambda<br/>Run each stage"]
+  Lean["<img src='../../web/public/assets/tech/lean.svg'/>Lean checker<br/>Verify the draw"]
+  DB["<img src='../../web/public/assets/aws/AmazonDynamoDB.svg'/>DynamoDB<br/>Store cards"]
+  Key["<img src='../../web/public/assets/aws/AWSKeyManagementService.svg'/>AWS KMS<br/>Seal and open"]
+  Host --> User
+  Auth --> User
+  User --> API
+  API --> Fn
+  Fn -->|Authorise| Permit
+  Cedar --> Permit
+  Fn --> Steps
+  Steps --> Draw
+  Draw --> Lean
+  Draw --> Key
+  Draw --> DB
+  Fn --> Key
+  Fn --> DB

@@ -1,0 +1,10 @@
+flowchart LR
+  F["<img src='../../web/public/assets/aws/AWSStepFunctions.svg'/>CheckFeasible<br/>Test the rules"]
+  S["<img src='../../web/public/assets/tech/nodejs.svg'/>Sample<br/>Shuffle names"]
+  V["<img src='../../web/public/assets/tech/lean.svg'/>LeanVerify<br/>Check each pair"]
+  E["<img src='../../web/public/assets/aws/AWSKeyManagementService.svg'/>Seal<br/>Encrypt each card"]
+  X["<img src='../../web/public/assets/aws/AWSLambda.svg'/>Impossible<br/>Explain the conflict"]
+  F -->|Yes| S
+  F -->|No| X
+  S --> V
+  V --> E
