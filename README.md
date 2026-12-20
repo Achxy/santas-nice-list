@@ -6,6 +6,10 @@
 Every draw is checked by a <b>Lean 4 proof</b>, and nobody, <b>not even the organiser</b>, can see who drew whom.<br>
 Built on AWS for <a href="https://www.wemakedevs.org/aws/winter">AWS Winter Hacks 2026</a> (WeMakeDevs × AWS Builder Center), idea brief "Secret Santa, Sorted".</p>
 
+<p align="center"><b>Live:</b> <a href="https://main.d2iy5bthrwuq4c.amplifyapp.com">main.d2iy5bthrwuq4c.amplifyapp.com</a> (AWS Amplify, ap-south-1)</p>
+
+<p align="center"><b>Judges:</b> press <b>Enter as a judge</b> on the home page. No sign-up: the backend (<code>POST /demo</code>) creates five real Cognito accounts and a ready-made group with a family rule, and you can switch between the five seats to see that each person only ever sees their own sealed card.</p>
+
 ---
 
 ## The problem
@@ -125,6 +129,11 @@ Liberti & Raimondi, *The Secret Santa Problem* (AAIM 2008) · Mauw, Radomirović
 - [Lean 4](https://lean-lang.org) (Apache-2.0) · [Cedar and cedar-spec / Cedar Analysis](https://github.com/cedar-policy) (Apache-2.0) · [cvc5](https://cvc5.github.io) (BSD-3)
 - [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT): every illustration
 - [rough.js](https://roughjs.com) (MIT): hand-drawn diagrams, the look popularised by Excalidraw
+- [three.js](https://threejs.org) (MIT): the hero scene of procedural gift boxes (built from primitives at runtime, no downloaded models)
+- [GSAP + ScrollTrigger](https://gsap.com) (GSAP standard "no charge" licence): scroll-driven animation, pinned horizontal story, stacked cards
+- [Lenis](https://github.com/darkroomengineering/lenis) (MIT): smooth scrolling
+- [SplitType](https://github.com/lukePeavey/SplitType) (MIT): split-letter headline reveals
+- Design patterns (preloader curtain, velocity marquee, sticky stacked cards, giant footer wordmark) are common motion idioms implemented from scratch with the libraries above; no site was copied
 - Fonts via Fontsource (SIL OFL): Instrument Serif, Inter, JetBrains Mono, Caveat
 - React, Vite (MIT) · AWS SDK for JavaScript v3 (Apache-2.0)
 

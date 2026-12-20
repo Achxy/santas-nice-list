@@ -5,6 +5,7 @@ import { ddb, TABLE, getGroup, put, update, batchPut, seal, unseal, authorize, j
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { dropout } from "./engine.mjs";
 import { leanCheckDraw } from "./lean.mjs";
+import { demo } from "./demo.mjs";
 
 const sfn = new SFNClient({});
 const lower = (s) => String(s ?? "").trim().toLowerCase();
@@ -22,7 +23,27 @@ function publicView(group, email) {
   };
 }
 
+export async function createGroup(email, body) {
+  const gid = randomUUID().slice(0, 8);
+  const members = (body.members ?? []).map((m) => ({ name: String(m.name).slice(0, 60), email: lower(m.email) })).filter((m) => m.email);
+  if (body.organizerPlays !== false && !members.some((m) => m.email === email))
+    members.unshift({ name: body.organizerName || email.split("@")[0], email });
+  if (members.length < 3) throw Object.assign(new Error("A Secret Santa needs at least 3 people."), { status: 400 });
+  const exclusions = (body.exclusions ?? []).filter(([a, b]) => a !== b && a < members.length && b < members.length);
+  const meta = { pk: `GROUP#${gid}`, sk: "META", id: gid, name: String(body.name ?? "Secret Santa").slice(0, 80),
+    budget: Number(body.budget) || 500, currency: body.currency ?? "INR", exchangeDate: body.exchangeDate ?? "2026-12-25",
+    organizer: email, status: "open", exclusions, createdAt: new Date().toISOString() };
+  const items = [meta, ...members.map((m, idx) => ({ pk: `GROUP#${gid}`, sk: `MEMBER#${String(idx).padStart(3, "0")}`, idx, ...m, active: true }))];
+  const index = new Map();
+  for (const m of members) index.set(m.email, { pk: `USER#${m.email}`, sk: `GROUP#${gid}`, groupId: gid, name: meta.name,
+    role: m.email === email ? "organiser" : "member", exchangeDate: meta.exchangeDate });
+  if (!index.has(email)) index.set(email, { pk: `USER#${email}`, sk: `GROUP#${gid}`, groupId: gid, name: meta.name, role: "organiser", exchangeDate: meta.exchangeDate });
+  await batchPut([...items, ...index.values()]);
+  return gid;
+}
+
 export const handler = async (event) => {
+  if (event.routeKey === "POST /demo") return demo(createGroup);
   const claims = event.requestContext?.authorizer?.jwt?.claims ?? {};
   const email = lower(claims.email);
   if (!email) return json(401, { error: "no identity" });
@@ -39,22 +60,8 @@ export const handler = async (event) => {
     }
 
     if (route === "POST /groups") {
-      const gid = randomUUID().slice(0, 8);
-      const members = (body.members ?? []).map((m) => ({ name: String(m.name).slice(0, 60), email: lower(m.email) })).filter((m) => m.email);
-      if (body.organizerPlays !== false && !members.some((m) => m.email === email))
-        members.unshift({ name: body.organizerName || email.split("@")[0], email });
-      if (members.length < 3) return json(400, { error: "A Secret Santa needs at least 3 people." });
-      const exclusions = (body.exclusions ?? []).filter(([a, b]) => a !== b && a < members.length && b < members.length);
-      const meta = { pk: `GROUP#${gid}`, sk: "META", id: gid, name: String(body.name ?? "Secret Santa").slice(0, 80),
-        budget: Number(body.budget) || 500, currency: body.currency ?? "INR", exchangeDate: body.exchangeDate ?? "2026-12-25",
-        organizer: email, status: "open", exclusions, createdAt: new Date().toISOString() };
-      const items = [meta, ...members.map((m, idx) => ({ pk: `GROUP#${gid}`, sk: `MEMBER#${String(idx).padStart(3, "0")}`, idx, ...m, active: true }))];
-      const index = new Map();
-      for (const m of members) index.set(m.email, { pk: `USER#${m.email}`, sk: `GROUP#${gid}`, groupId: gid, name: meta.name,
-        role: m.email === email ? "organiser" : "member", exchangeDate: meta.exchangeDate });
-      if (!index.has(email)) index.set(email, { pk: `USER#${email}`, sk: `GROUP#${gid}`, groupId: gid, name: meta.name, role: "organiser", exchangeDate: meta.exchangeDate });
-      await batchPut([...items, ...index.values()]);
-      return json(201, { id: gid });
+      try { return json(201, { id: await createGroup(email, body) }); }
+      catch (e) { if (e.status) return json(e.status, { error: e.message }); throw e; }
     }
 
     const group = id ? await getGroup(id) : null;

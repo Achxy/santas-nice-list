@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, session, signIn, signUp, signOut } from "./api.js";
+import { api, session, signIn, signUp, signOut, demo, demoLogin, usePersona } from "./api.js";
 
 const E = (n) => `/assets/emoji/${n}_3d.png`;
 const go = (h) => (location.hash = h);
@@ -8,8 +8,33 @@ function Top({ s }) {
   return (
     <header className="nav scrolled"><div className="wrap">
       <a className="logo" href="#"><img src={E("wrapped_gift")} alt="" />Sorted<i>.</i></a>
-      <nav>{s ? <><a href="#/app">My groups</a><span className="hint">{s.email}</span><a href="#/app" onClick={() => { signOut(); location.reload(); }}>Sign out</a></> : <a href="#">About</a>}</nav>
+      <nav>{s ? <><a href="#/app">My groups</a><span className="hint">{s.name || s.email}</span><a href="#/app" onClick={() => { signOut(); location.reload(); }}>Sign out</a></> : <a href="#">About</a>}</nav>
     </div></header>
+  );
+}
+
+export function JudgeButton({ className = "btn red", label = "Enter as a judge" }) {
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const enter = async () => {
+    setBusy(true); setErr("");
+    try { const gid = await demoLogin(); location.hash = `#/app/g/${gid}`; location.reload(); }
+    catch (x) { setErr(x.message); setBusy(false); }
+  };
+  return <span className="judgewrap"><button className={className} onClick={enter} disabled={busy}>{busy ? "Seating five people…" : label}</button>{err && <span className="err">{err}</span>}</span>;
+}
+
+function Personas({ onSwitch }) {
+  const d = demo();
+  if (!d) return null;
+  const cur = Number(localStorage.getItem("santa.persona") || 0);
+  return (
+    <div className="personas">
+      <span className="eyebrow">Judge mode · see the app as</span>
+      <div className="chips">{d.personas.map((p, i) => (
+        <button key={i} className={`chip ${i === cur ? "on" : ""}`} onClick={() => { usePersona(i); onSwitch(session()); }}>{p.name}<i>{p.city}</i></button>
+      ))}</div>
+      <span className="hint">Five real Cognito accounts. Each seat only ever sees its own sealed card.</span>
+    </div>
   );
 }
 
@@ -35,6 +60,7 @@ function Auth({ onDone }) {
         <button className="btn red" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "One moment…" : mode === "up" ? "Create account" : "Sign in"}</button>
       </form>
       <p className="hint" style={{ marginTop: 14 }}>Sign-in by Amazon Cognito. Use the same email your organiser added to the group.</p>
+      <div className="judgebox"><b>Judging?</b> Skip sign-up. We'll create five real accounts and a ready group for you.<JudgeButton className="btn" label="Enter as a judge →" /></div>
     </div>
   );
 }
@@ -237,5 +263,6 @@ export default function AppShell({ hash }) {
   else if (parts[0] === "new") view = <NewGroup s={s} />;
   else if (parts[0] === "g" && parts[1]) view = <Group id={parts[1]} s={s} />;
   else view = <Groups />;
-  return <div className="app"><Top s={s} /><main><div className="wrap">{view}</div></main></div>;
+  if (s && parts[0] === "g" && parts[1]) view = <Group key={s.email} id={parts[1]} s={s} />;
+  return <div className="app"><Top s={s} /><main><div className="wrap">{s && <Personas onSwitch={setS} />}{view}</div></main></div>;
 }

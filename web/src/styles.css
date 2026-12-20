@@ -197,3 +197,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); }
 .nav nav a.btn { color: var(--snow); }
 .logo { gap: 8px; } .logo i { margin-left: -8px; }
 pre.code { font-size: 12.5px; }
+.personas{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 18px;margin-bottom:26px;border:1px dashed var(--ink);border-radius:14px;background:#fff8}
+.personas .chip{cursor:pointer;gap:6px}.personas .chip i{font-style:normal;opacity:.55;font-size:.85em}
+.personas .chip.on{background:var(--ink);color:var(--paper)}
+.judgebox{margin-top:18px;padding:14px;border-radius:12px;background:#0000000a;display:grid;gap:10px;font-size:14px}
+.judgewrap{display:inline-flex;flex-direction:column;gap:6px}

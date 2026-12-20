@@ -68,7 +68,7 @@ Resources:
     Properties:
       UserPoolId: !Ref UserPool
       GenerateSecret: false
-      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH, ALLOW_ADMIN_USER_PASSWORD_AUTH]
       PreventUserExistenceErrors: ENABLED
 
   PreSignUpFunction:
@@ -222,6 +222,8 @@ Resources:
       Environment:
         Variables:
           STATE_MACHINE_ARN: !Ref DrawStateMachine
+          USER_POOL_ID: !Ref UserPool
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
           POLICY_NAMES: !Sub
             - "${A}=giver-reads-own-assignment,${B}=nobody-else-reads-assignments,${C}=members-view-group,${D}=organiser-runs-draw"
             - A: !GetAtt PolicyGiverReadsOwnAssignment.PolicyId
@@ -237,9 +239,13 @@ Resources:
               Action: [verifiedpermissions:IsAuthorized]
               Resource: !GetAtt PolicyStore.Arn
             - Effect: Allow
+              Action: [cognito-idp:AdminCreateUser, cognito-idp:AdminSetUserPassword, cognito-idp:AdminInitiateAuth]
+              Resource: !GetAtt UserPool.Arn
+            - Effect: Allow
               Action: [states:StartSyncExecution]
               Resource: !Ref DrawStateMachine
       Events:
+        Demo: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/demo", Auth: { Authorizer: NONE } } }
         R0: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/me/groups" } }
         R1: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/groups" } }
         R2: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/groups/{id}" } }
