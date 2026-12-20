@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Secret Santa, Sorted. Proven fair (Lean 4), proven private (Cedar / Amazon Verified Permissions).
+
+Parameters:
+  SiteOrigin:
+    Type: String
+    Default: "*"
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 29
+    CodeUri: .
+    Environment:
+      Variables:
+        TABLE: !Ref Table
+        KEY_ID: !Ref SealKey
+        POLICY_STORE_ID: !GetAtt PolicyStore.PolicyStoreId
+
+Resources:
+  # ---------- data ----------
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      SSESpecification: { SSEEnabled: true }
+
+  SealKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Seals each Secret Santa assignment to its giver (encryption context)
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: "kms:*"
+            Resource: "*"
+
+  # ---------- identity ----------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: santa-sorted-users
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy: { MinimumLength: 8, RequireLowercase: false, RequireNumbers: false, RequireSymbols: false, RequireUppercase: false }
+      LambdaConfig:
+        PreSignUp: !GetAtt PreSignUpFunction.Arn
+      Schema:
+        - { Name: email, AttributeDataType: String, Required: true, Mutable: true }
+        - { Name: name, AttributeDataType: String, Required: false, Mutable: true }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+
+  PreSignUpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/presignup.handler
+      MemorySize: 128
+      Timeout: 5
+
+  PreSignUpPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !GetAtt PreSignUpFunction.Arn
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  # ---------- authorisation (Cedar) ----------
+  PolicyStore:
+    Type: AWS::VerifiedPermissions::PolicyStore
+    Properties:
+      Description: Secret Santa, Sorted
+      ValidationSettings: { Mode: STRICT }
+      Schema:
+        CedarJson: '{"Santa": {"entityTypes": {"User": {"shape": {"type": "Record", "attributes": {}}}, "Group": {"shape": {"type": "Record", "attributes": {"organizer": {"type": "Entity", "name": "User"}, "members": {"type": "Set", "element": {"type": "Entity", "name": "User"}}}}}, "Assignment": {"shape": {"type": "Record", "attributes": {"giver": {"type": "Entity", "name": "User"}, "group": {"type": "Entity", "name": "Group"}}}}}, "actions": {"ReadAssignment": {"appliesTo": {"principalTypes": ["User"], "resourceTypes": ["Assignment"]}}, "ViewGroup": {"appliesTo": {"principalTypes": ["User"], "resourceTypes": ["Group"]}}, "EditWishlist": {"appliesTo": {"principalTypes": ["User"], "resourceTypes": ["Group"]}}, "RunDraw": {"appliesTo": {"principalTypes": ["User"], "resourceTypes": ["Group"]}}, "MarkDropout": {"appliesTo": {"principalTypes": ["User"], "resourceTypes": ["Group"]}}}}}'
+
+  PolicyGiverReadsOwnAssignment:
+    Type: AWS::VerifiedPermissions::Policy
+    Properties:
+      PolicyStoreId: !GetAtt PolicyStore.PolicyStoreId
+      Definition:
+        Static:
+          Description: giver-reads-own-assignment
+          Statement: |
+            permit (principal, action == Santa::Action::"ReadAssignment", resource)
+            when { resource.giver == principal };
+
+  PolicyNobodyElseReadsAssignments:
+    Type: AWS::VerifiedPermissions::Policy
+    Properties:
+      PolicyStoreId: !GetAtt PolicyStore.PolicyStoreId
+      Definition:
+        Static:
+          Description: nobody-else-reads-assignments
+          Statement: |
+            forbid (principal, action == Santa::Action::"ReadAssignment", resource)
+            unless { resource.giver == principal };
+
+  PolicyMembersViewGroup:
+    Type: AWS::VerifiedPermissions::Policy
+    Properties:
+      PolicyStoreId: !GetAtt PolicyStore.PolicyStoreId
+      Definition:
+        Static:
+          Description: members-view-group
+          Statement: |
+            permit (principal, action in [Santa::Action::"ViewGroup", Santa::Action::"EditWishlist"], resource)
+            when { resource.members.contains(principal) || resource.organizer == principal };
+
+  PolicyOrganiserRunsDraw:
+    Type: AWS::VerifiedPermissions::Policy
+    Properties:
+      PolicyStoreId: !GetAtt PolicyStore.PolicyStoreId
+      Definition:
+        Static:
+          Description: organiser-runs-draw
+          Statement: |
+            permit (principal, action in [Santa::Action::"RunDraw", Santa::Action::"MarkDropout"], resource)
+            when { resource.organizer == principal };
+
+  # ---------- the draw (Step Functions) ----------
+  StepsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/steps.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - KMSEncryptPolicy: { KeyId: !Ref SealKey }
+        - KMSDecryptPolicy: { KeyId: !Ref SealKey }
+
+  DrawStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: EXPRESS
+      Name: santa-sorted-draw
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref StepsFunction }
+      DefinitionSubstitutions:
+        Fn: !GetAtt StepsFunction.Arn
+      Definition:
+        Comment: "Proven-fair Secret Santa draw"
+        StartAt: CheckFeasible
+        States:
+          CheckFeasible:
+            Type: Task
+            Comment: "Hall's condition. If impossible, Lean checks the certificate."
+            Resource: "${Fn}"
+            Parameters: { "step": "feasibility", "groupId.$": "$.groupId" }
+            Next: Feasible?
+          Feasible?:
+            Type: Choice
+            Choices:
+              - { Variable: "$.feasible", BooleanEquals: false, Next: Impossible }
+            Default: Sample
+          Impossible:
+            Type: Pass
+            Parameters: { "groupId.$": "$.groupId", "status": "impossible", "certificate.$": "$.certificate" }
+            End: true
+          Sample:
+            Type: Task
+            Comment: "Uniform rejection sampling with a CSPRNG; result is KMS-sealed in flight."
+            Resource: "${Fn}"
+            Parameters: { "step": "sample", "groupId.$": "$.groupId" }
+            Next: LeanVerify
+          LeanVerify:
+            Type: Task
+            Comment: "Lean 4 verified checker (theorem Santa.check_iff)."
+            Resource: "${Fn}"
+            Parameters: { "step": "verify", "groupId.$": "$.groupId", "sealed.$": "$.sealed", "method.$": "$.method", "attempts.$": "$.attempts" }
+            Retry:
+              - { ErrorEquals: ["States.ALL"], MaxAttempts: 0 }
+            Next: Seal
+          Seal:
+            Type: Task
+            Comment: "Encrypt each assignment to its giver; publish a SHA-256 commitment."
+            Resource: "${Fn}"
+            Parameters: { "step": "seal", "groupId.$": "$.groupId", "sealed.$": "$.sealed", "method.$": "$.method", "attempts.$": "$.attempts", "leanVerified.$": "$.leanVerified", "theorem.$": "$.theorem", "cycles.$": "$.cycles" }
+            End: true
+
+  # ---------- API ----------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PUT, OPTIONS]
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/api.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref DrawStateMachine
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - KMSEncryptPolicy: { KeyId: !Ref SealKey }
+        - KMSDecryptPolicy: { KeyId: !Ref SealKey }
+        - Statement:
+            - Effect: Allow
+              Action: [verifiedpermissions:IsAuthorized]
+              Resource: !GetAtt PolicyStore.Arn
+            - Effect: Allow
+              Action: [states:StartSyncExecution]
+              Resource: !Ref DrawStateMachine
+      Events:
+        R0: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/me/groups" } }
+        R1: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/groups" } }
+        R2: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/groups/{id}" } }
+        R3: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT, Path: "/groups/{id}/wishlist" } }
+        R4: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/groups/{id}/draw" } }
+        R5: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/groups/{id}/assignment" } }
+        R6: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/groups/{id}/assignment/{giver}" } }
+        R7: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/groups/{id}/dropout" } }
+
+Outputs:
+  ApiUrl: { Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com" }
+  UserPoolId: { Value: !Ref UserPool }
+  UserPoolClientId: { Value: !Ref UserPoolClient }
+  PolicyStoreId: { Value: !GetAtt PolicyStore.PolicyStoreId }
+  StateMachineArn: { Value: !Ref DrawStateMachine }
+  Region: { Value: !Ref AWS::Region }

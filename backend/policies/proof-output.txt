@@ -1,0 +1,42 @@
+== Our policies vs the no-peeking spec ==
+| PrincipalType | ActionName     | ResourceType | Result                                                                                                 |
+| User          | ReadAssignment | Assignment   | pset1 is equivalent to pset2                                                                           |
+
+== A buggy 'organiser can see' policy vs the spec ==
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| PrincipalType | ActionName     | ResourceType | Result                                                                                                         |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| User          | EditWishlist   | Group        | pset1 is equivalent to pset2                                                                                   |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| User          | MarkDropout    | Group        | pset1 is equivalent to pset2                                                                                   |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| User          | ReadAssignment | Assignment   | pset1 is more permissive than pset2                                                                            |
+|               |                |              | Example: principal: Santa::User::"A", action: Santa::Action::"ReadAssignment", resource: Santa::Assignment::"" |
+|               |                |              | entities: [                                                                                                    |
+|               |                |              |   Santa::Action::"EditWishlist",                                                                               |
+|               |                |              |   Santa::Action::"MarkDropout",                                                                                |
+|               |                |              |   Santa::Action::"ReadAssignment",                                                                             |
+|               |                |              |   Santa::Action::"RunDraw",                                                                                    |
+|               |                |              |   Santa::Action::"ViewGroup",                                                                                  |
+|               |                |              |   Santa::Assignment::"" {                                                                                      |
+|               |                |              |     giver: Santa::User::"",                                                                                    |
+|               |                |              |     group: Santa::Group::"",                                                                                   |
+|               |                |              |   },                                                                                                           |
+|               |                |              |   Santa::Group::"" {                                                                                           |
+|               |                |              |     members: [],                                                                                               |
+|               |                |              |     organizer: Santa::User::"A",                                                                               |
+|               |                |              |   },                                                                                                           |
+|               |                |              |   Santa::User::"",                                                                                             |
+|               |                |              |   Santa::User::"A",                                                                                            |
+|               |                |              | ]                                                                                                              |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| User          | RunDraw        | Group        | pset1 is equivalent to pset2                                                                                   |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+| User          | ViewGroup      | Group        | pset1 is equivalent to pset2                                                                                   |
++---------------+----------------+--------------+----------------------------------------------------------------------------------------------------------------+
+
+== Lint: shadowed, impossible or overridden rules ==
+Found 0 request environment specific warnings:
++---------------+------------+--------------+----------+
+| PrincipalType | ActionName | ResourceType | Findings |
++---------------+------------+--------------+----------+

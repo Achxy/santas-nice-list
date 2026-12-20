@@ -1,0 +1,26 @@
+{
+  "Santa": {
+    "entityTypes": {
+      "User": { "shape": { "type": "Record", "attributes": {} } },
+      "Group": {
+        "shape": { "type": "Record", "attributes": {
+          "organizer": { "type": "Entity", "name": "User" },
+          "members":   { "type": "Set", "element": { "type": "Entity", "name": "User" } }
+        } }
+      },
+      "Assignment": {
+        "shape": { "type": "Record", "attributes": {
+          "giver": { "type": "Entity", "name": "User" },
+          "group": { "type": "Entity", "name": "Group" }
+        } }
+      }
+    },
+    "actions": {
+      "ReadAssignment": { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Assignment"] } },
+      "ViewGroup":      { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Group"] } },
+      "EditWishlist":   { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Group"] } },
+      "RunDraw":        { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Group"] } },
+      "MarkDropout":    { "appliesTo": { "principalTypes": ["User"], "resourceTypes": ["Group"] } }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+name = "santa_proofs"
+version = "0.1.0"
+defaultTargets = ["santa-check"]
+
+[[lean_lib]]
+name = "SantaProofs"
+
+[[lean_exe]]
+name = "santa-check"
+root = "Main"

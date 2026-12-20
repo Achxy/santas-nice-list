@@ -1,0 +1,7 @@
+namespace Santa {
+  entity User;
+  entity Group = { organizer: User, members: Set<User> };
+  entity Assignment = { giver: User, group: Group };
+  action ReadAssignment appliesTo { principal: [User], resource: [Assignment] };
+  action ViewGroup, EditWishlist, RunDraw, MarkDropout appliesTo { principal: [User], resource: [Group] };
+}
