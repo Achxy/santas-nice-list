@@ -5,13 +5,19 @@ import { allowed, hallViolator, shuffle, drawValid } from "./santa.js";
 import cedarGrammar from "./grammars/cedar.tmLanguage.json";
 import { useMode } from "./main.jsx";
 
-export const E = (n) => `/assets/emoji/${n}_3d.png`;
+export const E = (n) => `/assets/emoji/${n}_3d.webp`;
 const FRIENDS = ["Achu", "Aryan", "Meera", "Kabir", "Diya", "Rohan", "Anjali", "Farhan"];
 
 /* ── Code blocks: Shiki (MIT) with the official Lean 4 grammar and the official Cedar grammar (cedar-policy/vscode-cedar, Apache-2.0) ── */
 let hl;
 async function highlighter() {
-  if (!hl) hl = import("shiki").then(async ({ createHighlighter }) => createHighlighter({ themes: ["github-light-default", "github-dark-default"], langs: ["lean4", "json", { ...cedarGrammar, name: "cedar" }] }));
+  // Fine-grained Shiki: only three grammars and two themes, with the JavaScript regex engine (no WASM).
+  if (!hl) hl = Promise.all([import("shiki/core"), import("shiki/engine/javascript")]).then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }]) =>
+    createHighlighterCore({
+      themes: [import("@shikijs/themes/github-light-default"), import("@shikijs/themes/github-dark-default")],
+      langs: [import("@shikijs/langs/lean"), import("@shikijs/langs/json"), { ...cedarGrammar, name: "cedar" }],
+      engine: createJavaScriptRegexEngine({ forgiving: true }),
+    }));
   return hl;
 }
 export function Code({ code, lang, title }) {

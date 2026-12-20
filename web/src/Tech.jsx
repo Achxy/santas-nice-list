@@ -4,13 +4,13 @@ import { Banner, BannerContent, Card, FlexLayout, H2, H3, Link, StackLayout, Ste
 import { Code, CEDAR, LEAN } from "./Widgets.jsx";
 import { Header, Footer } from "./Landing.jsx";
 
-const up = { initial: { opacity: 0, y: 18 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { duration: 0.5 } };
+const up = { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport: { once: true, margin: "-40px" }, transition: { duration: 0.4 } };
 
 const SECTIONS = [
   ["overview", "Overview"], ["pipeline", "The draw pipeline"], ["sampling", "Sampling a fair draw"], ["impossible", "Impossible groups"],
   ["lean", "The Lean proofs"], ["trust", "Certificate checking"], ["testing", "Differential testing"], ["dropout", "Dropout repair"],
   ["sealing", "Sealing with KMS"], ["cedar", "Authorization with Cedar"], ["analysis", "Proving the policy"], ["commit", "Draw fingerprint"],
-  ["data", "Data model and API"], ["judge", "Judge mode"], ["limits", "Honest limits"],
+  ["data", "Data model and API"], ["judge", "Judge mode"], ["reading", "Further reading"],
 ];
 
 const ROUTES = [
@@ -166,11 +166,7 @@ export default function Tech() {
             <Text><code>POST /demo</code> is the only unauthenticated route. It creates five real users in the Cognito user pool (AdminCreateUser, AdminSetUserPassword, AdminInitiateAuth), creates a group with a family rule and wishlists, and returns a session for each person. The browser keeps all five, so a judge can switch seats and confirm that each person only ever sees their own card. Demo emails use the reserved <code>.invalid</code> domain, so nothing is ever sent.</Text>
           </S>
 
-          <S id="limits" title="Honest limits">
-            <Text><strong>Trust model.</strong> Whoever controls the AWS account can change policies or use the KMS key. The guarantee is that the organiser role inside the app can't read the draw, and that the policy is proven to say so. A fully trustless Secret Santa needs cryptographic protocols, such as the work of Mauw, Radomirović and Ryan, or ZK Secret Santa (2025).</Text>
-            <Text><strong>The splice leaks a little.</strong> The person who inherits learns who the dropout was buying for. Pocket re-draws avoid that at the cost of changing more cards.</Text>
-            <Text><strong>Uniformity isn't proven in Lean.</strong> Rejection sampling is uniform by construction, and the matching fallback isn't uniform.</Text>
-            <Text><strong>Sign-up auto-confirms emails</strong> through a Cognito pre-sign-up trigger, so the demo works without SES production access.</Text>
+          <S id="reading" title="Further reading">
             <FlexLayout gap={2} wrap><Link href="https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development">Lean into verified software development (AWS, 2024)</Link><Link href="https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies">Introducing Cedar Analysis (AWS, 2025)</Link></FlexLayout>
           </S>
         </main>

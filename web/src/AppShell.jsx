@@ -10,6 +10,10 @@ import { E } from "./Widgets.jsx";
 import { ModeToggle, Snow } from "./Landing.jsx";
 import confetti from "canvas-confetti";
 import { Brand } from "./Brand.jsx";
+import { AnimatePresence, motion } from "motion/react";
+import { allowed, hallViolator } from "./santa.js";
+import { JudgeButton } from "./Judge.jsx";
+export { JudgeButton };
 
 const go = (h) => (location.hash = h);
 const party = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#b3261e", "#e2b54a", "#1f4d3a", "#ffffff", "#ff9900"] }); };
@@ -33,23 +37,6 @@ function PageBand({ kicker, title, sub, art = ["christmas_tree", "wrapped_gift"]
   );
 }
 const cat = (i) => `category-${[1, 5, 9, 13, 17, 3, 7, 11, 15, 19][i % 10]}`;
-
-export function JudgeButton({ label = "Enter as a judge", appearance = "solid", compact = false }) {
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
-  const enter = async () => {
-    setBusy(true); setErr("");
-    try { const gid = await demoLogin(); location.hash = `#/app/g/${gid}`; location.reload(); }
-    catch (x) { setErr(x.message); setBusy(false); }
-  };
-  return (
-    <StackLayout gap={0.5} align="start">
-      <Button sentiment="accented" appearance={appearance} onClick={enter} disabled={busy}>
-        {busy ? <><Spinner size="small" aria-label="loading" /> {compact ? "Setting up…" : "Setting up five accounts…"}</> : <>{label} <ArrowRightIcon aria-hidden /></>}
-      </Button>
-      {err && <Text color="error" styleAs="label">{err}</Text>}
-    </StackLayout>
-  );
-}
 
 function Top({ s }) {
   return (
@@ -162,7 +149,7 @@ function NewGroup({ s }) {
   const [excl, setExcl] = useState([]);
   const [pick, setPick] = useState({ a: null, b: null, both: true });
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
-  const roster = [...(plays ? [{ name: me || s.email.split("@")[0], email: s.email }] : []), ...people.filter((p) => p.email)];
+  const roster = [...(plays ? [{ name: me || (s.name && !s.name.startsWith("judge-") ? s.name : s.email.split("@")[0].replace(/^judge-.*/, "You")), email: s.email }] : []), ...people.filter((p) => p.email)];
   const nm = (i) => roster[i]?.name || roster[i]?.email;
   const addExcl = () => {
     const { a, b } = pick;
@@ -181,48 +168,142 @@ function NewGroup({ s }) {
       {roster.map((p, i) => <Option key={i} value={i}>{p.name || p.email}</Option>)}
     </Dropdown>
   );
+  // ── Step-by-step onboarding ──
+  const [step, setStep] = useState(0);
+  const okEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+  const filled = people.filter((p) => p.email);
+  const A = allowed(roster.length, excl);
+  const stuck = roster.length >= 2 ? hallViolator(A) : null;
+  const valid = [
+    name.trim().length > 0,
+    Number(budget) > 0 && !!date && (!plays || true),
+    roster.length >= 3 && filled.every((p) => okEmail(p.email)),
+    !stuck,
+    roster.length >= 3 && !stuck,
+  ];
+  const next = () => { if (valid[step] && step < 4) setStep(step + 1); };
+  const wrap = async () => {
+    setErr(""); setBusy(true);
+    const r = await api("POST", "/groups", { name, budget: Number(budget), exchangeDate: date, organizerPlays: plays, organizerName: me, members: filled, exclusions: excl });
+    if (r.ok) { party(); setTimeout(() => go(`#/app/g/${r.data.id}`), 900); } else { setBusy(false); setErr(r.data.error || "Could not create group"); }
+  };
+  const fmtDate = (d) => { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch { return d; } };
+  const W = WSTEPS[step];
   return (
     <StackLayout gap={2}>
-      <PageBand kicker="New exchange" title="Fill the bowl." sub="Add your friends, set a budget, and tell us who mustn't draw whom. We'll do the rest, and nobody, not even you, will see the pairs." art={["card_file_box", "wrapped_gift"]} />
-      <div className="cols2">
-        <Card>
-          <StackLayout gap={2}>
-            <FormField><FormFieldLabel>Group name</FormFieldLabel><Input bordered value={name} onChange={(e) => setName(e.target.value)} /></FormField>
-            <GridLayout columns={2} gap={2}>
-              <FormField><FormFieldLabel>Budget (₹)</FormFieldLabel><Input bordered value={budget} onChange={(e) => setBudget(e.target.value)} inputProps={{ inputMode: "numeric" }} /></FormField>
-              <FormField><FormFieldLabel>Exchange date</FormFieldLabel><Input bordered value={date} onChange={(e) => setDate(e.target.value)} inputProps={{ type: "date" }} /></FormField>
-            </GridLayout>
-            <Checkbox checked={plays} onChange={() => setPlays(!plays)} label="I'm playing too" />
-            {plays && <FormField><FormFieldLabel>Your name</FormFieldLabel><Input bordered value={me} onChange={(e) => setMe(e.target.value)} inputProps={{ placeholder: "Achu" }} /></FormField>}
-            <Divider variant="tertiary" />
-            <FlexLayout gap={1} align="center"><img src={E("busts_in_silhouette")} width="36" alt="" /><Text styleAs="h4">Friends</Text></FlexLayout>
-            {people.map((p, i) => (
-              <FlexLayout key={i} gap={1} align="center">
-                <Input bordered className="grow" value={p.name} onChange={(e) => setPeople(people.map((q, j) => (j === i ? { ...q, name: e.target.value } : q)))} inputProps={{ placeholder: "Name", "aria-label": "Name" }} />
-                <Input bordered className="grow" value={p.email} onChange={(e) => setPeople(people.map((q, j) => (j === i ? { ...q, email: e.target.value } : q)))} inputProps={{ placeholder: "email@example.com", type: "email", "aria-label": "Email" }} />
-                <Button appearance="transparent" aria-label="Remove" onClick={() => setPeople(people.filter((_, j) => j !== i))}><RemoveUserIcon aria-hidden /></Button>
-              </FlexLayout>
-            ))}
-            <Button appearance="bordered" onClick={() => setPeople([...people, { name: "", email: "" }])}><AddUserIcon aria-hidden /> Add friend</Button>
-          </StackLayout>
+      <PageBand kicker={`New exchange · step ${step + 1} of ${WSTEPS.length}`} title="Fill the bowl." art={["card_file_box", "wrapped_gift"]}>
+        <ol className="wiz-rail">
+          {WSTEPS.map((w, i) => (
+            <li key={w.k} className={i === step ? "on" : i < step ? "done" : ""}>
+              <button type="button" disabled={i > step} onClick={() => setStep(i)} aria-current={i === step ? "step" : undefined}>
+                <span className="wiz-dot"><img src={E(w.emoji)} alt="" width="34" height="34" />{i < step && <i aria-hidden>✓</i>}</span>
+                <span className="wiz-lbl">{w.t}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </PageBand>
+      <div className="wiz">
+        <Card className="wiz-card">
+          <form onSubmit={(e) => { e.preventDefault(); step < 4 ? next() : wrap(); }}>
+            <div className="wiz-head"><img src={E(W.emoji)} alt="" width="64" height="64" /><div><div className="wiz-kicker">Step {step + 1}</div><h2 className="wiz-q">{W.h}</h2></div></div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={step} className="wiz-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                {step === 0 && (
+                  <StackLayout gap={2}>
+                    <FormField><FormFieldLabel>Group name</FormFieldLabel><Input bordered className="wiz-big" value={name} onChange={(e) => setName(e.target.value)} inputProps={{ autoFocus: true }} /></FormField>
+                    <div><Text styleAs="label" color="secondary">Or pick one</Text>
+                      <FlexLayout gap={1} wrap className="wiz-chips">{["Class of '22 Secret Santa", "Flatmates' Christmas", "Cousins' Secret Santa", "Team winter swap"].map((n) => <button type="button" key={n} className={`wiz-chip ${name === n ? "on" : ""}`} onClick={() => setName(n)}>{n}</button>)}</FlexLayout></div>
+                  </StackLayout>
+                )}
+                {step === 1 && (
+                  <StackLayout gap={2}>
+                    <div><Text styleAs="label" color="secondary">Budget per gift</Text>
+                      <FlexLayout gap={1} wrap className="wiz-chips">{["500", "800", "1000", "1500", "2000"].map((b) => <button type="button" key={b} className={`wiz-chip money ${budget === b ? "on" : ""}`} onClick={() => setBudget(b)}>₹{Number(b).toLocaleString("en-IN")}</button>)}</FlexLayout></div>
+                    <GridLayout columns={2} gap={2}>
+                      <FormField><FormFieldLabel>Or any amount (₹)</FormFieldLabel><Input bordered value={budget} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} inputProps={{ inputMode: "numeric" }} /></FormField>
+                      <FormField><FormFieldLabel>Swap day</FormFieldLabel><Input bordered value={date} onChange={(e) => setDate(e.target.value)} inputProps={{ type: "date" }} /></FormField>
+                    </GridLayout>
+                    <Checkbox checked={plays} onChange={() => setPlays(!plays)} label="I'm playing too (I'll still never see the pairs)" />
+                    {plays && <FormField><FormFieldLabel>Your name, as friends know you</FormFieldLabel><Input bordered value={me} onChange={(e) => setMe(e.target.value)} inputProps={{ placeholder: s.email.split("@")[0] }} /></FormField>}
+                  </StackLayout>
+                )}
+                {step === 2 && (
+                  <StackLayout gap={1.5}>
+                    {people.map((p, i) => (
+                      <div key={i} className="wiz-person">
+                        <span className="wiz-num">{i + 1}</span>
+                        <Input bordered className="grow" value={p.name} onChange={(e) => setPeople(people.map((q, j) => (j === i ? { ...q, name: e.target.value } : q)))} inputProps={{ placeholder: "Name", "aria-label": `Friend ${i + 1} name` }} />
+                        <Input bordered className="grow" validationStatus={p.email && !okEmail(p.email) ? "error" : undefined} value={p.email} onChange={(e) => setPeople(people.map((q, j) => (j === i ? { ...q, email: e.target.value.trim() } : q)))} inputProps={{ placeholder: "email@example.com", type: "email", "aria-label": `Friend ${i + 1} email` }} />
+                        <Button appearance="transparent" aria-label="Remove" onClick={() => setPeople(people.filter((_, j) => j !== i))}><RemoveUserIcon aria-hidden /></Button>
+                      </div>
+                    ))}
+                    <FlexLayout gap={2} align="center" wrap>
+                      <Button appearance="bordered" onClick={() => setPeople([...people, { name: "", email: "" }])}><AddUserIcon aria-hidden /> Add a friend</Button>
+                      <Text color="secondary" styleAs="label">{roster.length < 3 ? `${3 - roster.length} more to go: a Secret Santa needs at least three people.` : `${roster.length} people in the bowl.`}</Text>
+                    </FlexLayout>
+                  </StackLayout>
+                )}
+                {step === 3 && (
+                  <StackLayout gap={2}>
+                    <Text color="secondary">Couples, siblings, last year's pair. Skip this if there's nobody.</Text>
+                    <GridLayout columns={2} gap={1}>{sel("a", "Who…")}{sel("b", "…mustn't draw")}</GridLayout>
+                    <FlexLayout gap={2} align="center"><Checkbox checked={pick.both} onChange={() => setPick({ ...pick, both: !pick.both })} label="Both ways" /><Button appearance="bordered" onClick={addExcl}>Add rule</Button></FlexLayout>
+                    <FlexLayout gap={1} wrap>{excl.map(([a, b], k) => <Pill key={k} onClick={() => setExcl(excl.filter((_, j) => j !== k))}>{nm(a)} can't draw {nm(b)} <CloseSmallIcon aria-hidden /></Pill>)}</FlexLayout>
+                    {stuck
+                      ? <Banner status="warning"><BannerContent><Text><strong>No fair draw exists with these rules.</strong> {stuck.givers.map(nm).join(", ")} can only give to {stuck.recips.map(nm).join(", ") || "nobody"}. Remove a rule to continue.</Text></BannerContent></Banner>
+                      : <Banner status="success"><BannerContent><Text>A fair draw is still possible. We check this with Hall's theorem, and Lean re-checks it on AWS.</Text></BannerContent></Banner>}
+                  </StackLayout>
+                )}
+                {step === 4 && (
+                  <StackLayout gap={1.5}>
+                    <div className="wiz-sum"><span>Group</span><b>{name}</b></div>
+                    <div className="wiz-sum"><span>Budget and day</span><b>₹{Number(budget).toLocaleString("en-IN")} · {fmtDate(date)}</b></div>
+                    <div className="wiz-sum"><span>People</span><b>{roster.map((p) => p.name || p.email).join(", ")}</b></div>
+                    <div className="wiz-sum"><span>Rules</span><b>{excl.length ? `${excl.length} pair${excl.length > 1 ? "s" : ""} kept apart` : "None"}</b></div>
+                    <Text color="secondary">Next you'll run the draw. Lean checks it, KMS seals each card to its giver, and from then on even you can't see who drew whom.</Text>
+                    {err && <Banner status="error"><BannerContent><Text>{err}</Text></BannerContent></Banner>}
+                  </StackLayout>
+                )}
+              </motion.div>
+            </AnimatePresence>
+            <div className="wiz-nav">
+              <Button appearance="bordered" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Button>
+              {step < 4
+                ? <Button type="submit" sentiment="accented" disabled={!valid[step]}>Next: {WSTEPS[step + 1].t} <ArrowRightIcon aria-hidden /></Button>
+                : <Button type="submit" sentiment="accented" disabled={busy || !valid[4]}>{busy ? "Wrapping it up…" : `Wrap it up: seal the bowl of ${roster.length}`}</Button>}
+            </div>
+          </form>
         </Card>
-        <Card>
-          <StackLayout gap={2}>
-            <FlexLayout gap={1} align="center"><img src={E("balance_scale")} width="40" alt="" /><Text styleAs="h4">Family rules</Text></FlexLayout>
-            <Text color="secondary">Who must not draw whom? Couples, siblings, last year's pair.</Text>
-            <GridLayout columns={2} gap={1}>{sel("a", "Who…")}{sel("b", "…must not draw")}</GridLayout>
-            <Checkbox checked={pick.both} onChange={() => setPick({ ...pick, both: !pick.both })} label="Both ways" />
-            <Button appearance="bordered" onClick={addExcl}>Add rule</Button>
-            <FlexLayout gap={1} wrap>{excl.map(([a, b], k) => (
-              <Pill key={k} onClick={() => setExcl(excl.filter((_, j) => j !== k))}>{nm(a)} can’t draw {nm(b)} <CloseSmallIcon aria-hidden /></Pill>
-            ))}</FlexLayout>
-            <Divider variant="tertiary" />
-            {err && <Banner status="error"><BannerContent><Text>{err}</Text></BannerContent></Banner>}
-            <Button sentiment="accented" disabled={busy || roster.length < 3} onClick={create}>{busy ? "Wrapping it up…" : `Wrap it up: create a group of ${roster.length}`}</Button>
-          </StackLayout>
-        </Card>
+        <Invite name={name} budget={budget} date={fmtDate(date)} roster={roster} excl={excl} nm={nm} />
       </div>
     </StackLayout>
+  );
+}
+
+const WSTEPS = [
+  { k: "name", emoji: "ribbon", t: "Name it", h: "What's this exchange called?" },
+  { k: "when", emoji: "spiral_calendar", t: "Budget and day", h: "How much, and when do you swap?" },
+  { k: "who", emoji: "busts_in_silhouette", t: "Who's in", h: "Drop everyone's name in the bowl." },
+  { k: "rules", emoji: "balance_scale", t: "Family rules", h: "Anyone who mustn't draw each other?" },
+  { k: "wrap", emoji: "wrapped_gift", t: "Wrap it up", h: "Check it over, then seal the bowl." },
+];
+
+// Live preview: a handwritten invitation that fills in as you go.
+function Invite({ name, budget, date, roster, excl, nm }) {
+  return (
+    <aside className="invite" aria-label="Preview">
+      <span className="gtag-tape" />
+      <div className="invite-kicker">You're invited to</div>
+      <div className="invite-name">{name || "…"}</div>
+      <div className="invite-meta"><span>₹{Number(budget || 0).toLocaleString("en-IN")} each</span><span>Swap on {date}</span></div>
+      <div className="invite-bowl">
+        {roster.length === 0 && <span className="invite-empty">The bowl is empty.</span>}
+        {roster.map((p, i) => <span key={i} className="invite-chit" style={{ rotate: `${((i * 37) % 11) - 5}deg` }}>{p.name || p.email.split("@")[0]}</span>)}
+      </div>
+      {excl.length > 0 && <div className="invite-rules">{excl.filter(([a, b]) => a < b || !excl.some(([x, y]) => x === b && y === a)).map(([a, b], k) => <span key={k}>{nm(a)} <i>✕</i> {nm(b)}</span>)}</div>}
+      <div className="invite-seal"><img src={E("locked_with_key")} alt="" width="40" height="40" /><span>Sealed with AWS KMS<br />Checked by Lean 4</span></div>
+    </aside>
   );
 }
 

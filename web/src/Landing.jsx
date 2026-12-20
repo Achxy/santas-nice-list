@@ -6,12 +6,13 @@ import {
 } from "@salt-ds/core";
 import { ArrowRightIcon, DarkIcon, LightIcon, LockedIcon } from "@salt-ds/icons";
 import { E, Code, HatWidget, HallWidget, SpliceWidget, LEAN, CEDAR, DENY } from "./Widgets.jsx";
-import { JudgeButton } from "./AppShell.jsx";
+import { JudgeButton } from "./Judge.jsx";
 import { useMode } from "./main.jsx";
 import LiquidGlass from "liquid-glass-react";
 import { Brand } from "./Brand.jsx";
 
-const up = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-80px" }, transition: { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] } };
+// Reveal on scroll by opacity only, so text never moves from where it will sit.
+const up = { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport: { once: true, margin: "-40px" }, transition: { duration: 0.45, ease: "easeOut" } };
 const scrollTo = (id) => (e) => { e.preventDefault(); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth" }); else { location.hash = ""; setTimeout(() => document.getElementById(id)?.scrollIntoView(), 120); } };
 
 /* Scroll-linked effects: they track the scrollbar in both directions and never pin or take over scrolling. */
@@ -118,23 +119,20 @@ function HeroPreview() {
 
 const DECK = [["Meera", "Delhi"], ["Kabir", "Pune"], ["Diya", "Kochi"], ["Achu", "Bengaluru"], ["Rohan", "Hyderabad"], ["Anjali", "Chennai"], ["Farhan", "Mumbai"]];
 function Deck() {
-  const [order, setOrder] = useState(DECK.map((_, i) => i));
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setOrder((o) => { const a = [...o]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }), 2800);
-    return () => clearInterval(t);
-  }, []);
+  // Fixed order, so names never swap places; each chit just breathes a little, out of step with its neighbours.
   return (
     <div className="deck-wrap">
       <p className="deck-caption">Every draw is checked by a Lean&nbsp;4 proof, then each card is sealed to its giver with AWS&nbsp;KMS.</p>
-      <div className="deck" aria-label="Name chits being shuffled">
-        {order.map((i, pos) => (
-          <motion.div layout key={i} className="chit-paper" transition={{ type: "spring", stiffness: 140, damping: 18 }} style={{ rotate: (pos - 3) * 3.2 }} whileHover={{ y: -22, rotate: 0 }}>
-            <div className="chit-fold" />
-            <div className="chit-hand">{DECK[i][0]}</div>
-            <div className="chit-meta"><span>{DECK[i][1]}</span><span>No. {String(i + 1).padStart(2, "0")}</span></div>
-            <div className="chit-stamp">Sealed</div>
-          </motion.div>
+      <div className="deck" aria-label="Seven sealed name chits">
+        {DECK.map(([name, city], i) => (
+          <div key={name} className="chit-slot" style={{ "--r": `${(i - 3) * 3.2}deg`, "--d": `${-i * 0.7}s` }}>
+            <div className="chit-paper">
+              <div className="chit-fold" />
+              <div className="chit-hand">{name}</div>
+              <div className="chit-meta"><span>{city}</span><span>No. {String(i + 1).padStart(2, "0")}</span></div>
+              <div className="chit-stamp">Sealed</div>
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -150,11 +148,11 @@ function Hero() {
       <Snow n={44} />
       <div className="wrap hero-red-in">
         <motion.h1 className="mega" style={{ y: yTitle }}>
-          {["Secret", "Santa,"].map((w, i) => <motion.span key={w} className="mega-w" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.1 + i * 0.08, ease: [0.2, 0.9, 0.1, 1] }}>{w}</motion.span>)}
+          {["Secret", "Santa,"].map((w) => <span key={w} className="mega-w">{w}</span>)}
           <br />
-          <motion.span className="mega-w gold" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 1, delay: 0.3, ease: [0.2, 0.9, 0.1, 1] }}>proven.</motion.span>
+          <span className="mega-w gold">proven.</span>
         </motion.h1>
-        <motion.div className="hero-red-row" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }}>
+        <motion.div className="hero-red-row">
           <p>Remember the chits in a bowl? Sorted runs the same game for friends who've moved to different cities. A Lean&nbsp;4 proof checks every draw, and nobody, not even the organiser, can see who drew whom.</p>
           <StackLayout gap={1} align="start" className="hero-red-ctas">
             <JudgeButton label="Enter as a judge, no sign-up" />
@@ -162,7 +160,7 @@ function Hero() {
           </StackLayout>
         </motion.div>
       </div>
-      <motion.div style={{ y: yDeck }} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 1 }}><Deck /></motion.div>
+      <motion.div style={{ y: yDeck }}><Deck /></motion.div>
     </section>
   );
 }
@@ -182,12 +180,41 @@ function Peek() {
   );
 }
 
-const CHITS = [["Achu", "Bengaluru", -4], ["Meera", "Delhi", 3], ["Kabir", "Pune", -2], ["Diya", "Kochi", 5], ["Aryan", "Hyderabad", -3], ["Farhan", "Mumbai", 2], ["Anjali", "Chennai", -5], ["Rohan", "Kolkata", 4]];
+const CHITS = [
+  ["Achu", "Bengaluru", "filter coffee beans", "wrapped_gift", "cream", -4],
+  ["Meera", "Delhi", "a block-print scarf", "scarf", "kraft", 3],
+  ["Kabir", "Pune", "mechanical keycaps", "bell", "pine", -2],
+  ["Diya", "Kochi", "banana chips, lots", "christmas_tree", "cream", 5],
+  ["Aryan", "Hyderabad", "a film camera roll", "snowman", "red", -3],
+  ["Farhan", "Mumbai", "vinyl, anything Rafi", "candle", "kraft", 2],
+  ["Anjali", "Chennai", "jasmine tea", "hot_beverage", "cream", -5],
+  ["Rohan", "Kolkata", "a nice notebook", "ribbon", "pine", 4],
+];
+// A hand-filled gift tag: twine, punched eyelet, washi tape, a postage stamp with the city, and handwriting.
+function GiftTag({ t: [name, city, wish, emoji, paper, r] }) {
+  return (
+    <div className={`gtag-wrap ${paper}`} style={{ rotate: `${r}deg` }}>
+      <svg className="gtag-twine" viewBox="0 0 60 40" aria-hidden><path d="M58 20c-14-2-20-14-34-12S4 22 2 34" /><path d="M58 20c-12 4-18 16-30 14S10 24 4 6" /></svg>
+      <span className="gtag-tape" />
+      <div className="gtag">
+        <span className="gtag-eyelet" />
+        <div className="gtag-body">
+          <span className="gtag-lbl">To</span>
+          <span className="gtag-name">{name}</span>
+          <span className="gtag-lbl">Wishes for</span>
+          <span className="gtag-wish">{wish}</span>
+        </div>
+        <div className="gtag-stamp"><div className="gtag-stamp-in"><img src={E(emoji)} alt="" width="44" height="44" loading="lazy" decoding="async" /><span>{city}</span></div></div>
+        <span className="gtag-from">from your Secret Santa</span>
+      </div>
+    </div>
+  );
+}
 function ChitDrift() {
   const [ref, p] = useProgress();
   const x1 = useTransform(p, [0, 1], ["4%", "-22%"]);
   const x2 = useTransform(p, [0, 1], ["-24%", "2%"]);
-  const row = (k) => [...CHITS, ...CHITS].slice(k, k + 10).map(([n, c, r], i) => <div key={i} className="chit-card" style={{ rotate: `${r}deg` }}><b>{n}</b><span>{c}</span></div>);
+  const row = (k) => [...CHITS, ...CHITS].slice(k, k + 9).map((t, i) => <GiftTag key={i} t={t} />);
   return (
     <div ref={ref} className="chit-drift" aria-hidden>
       <motion.div className="chit-row" style={{ x: x1 }}>{row(0)}</motion.div>

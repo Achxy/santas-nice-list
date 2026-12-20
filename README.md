@@ -36,24 +36,24 @@
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/detective_3d.png" width="30" align="top" alt=""> Judges, start here
+## <img src="web/public/assets/aws/AmazonCognito.svg" width="30" align="top" alt=""> Judges, start here
 
 You don't need to sign up. Press **Test as a Judge** in the navigation bar, or **Enter as a judge** on the home page. The backend (`POST /demo`) creates five real Cognito accounts and a ready-made group called *Class of '22 Secret Santa*. It includes a family rule: Meera and Kabir can't draw each other.
 
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="web/public/assets/emoji/sparkles_3d.png" width="40" alt=""><br>
+      <img src="web/public/assets/aws/AWSStepFunctions.svg" width="40" alt="AWS Step Functions"><br>
       <b>1. Run the draw</b><br>
       You start as the organiser. Watch the four Step Functions states run, and see Lean's verdict.
     </td>
     <td width="33%" valign="top">
-      <img src="web/public/assets/emoji/love_letter_3d.png" width="40" alt=""><br>
+      <img src="web/public/assets/aws/AmazonCognito.svg" width="40" alt="Amazon Cognito"><br>
       <b>2. Switch seats</b><br>
       Tap any name chit on the red band. You're now signed in as that person, with their own Cognito token.
     </td>
     <td width="33%" valign="top">
-      <img src="web/public/assets/emoji/locked_with_key_3d.png" width="40" alt=""><br>
+      <img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="40" alt="Amazon Verified Permissions"><br>
       <b>3. Try to peek</b><br>
       Open your own card, then ask for someone else's. Amazon Verified Permissions answers <code>403</code> and names the Cedar policy that denied it.
     </td>
@@ -67,7 +67,7 @@ You don't need to sign up. Press **Test as a Judge** in the navigation bar, or *
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/scroll_3d.png" width="30" align="top" alt=""> The problem
+## The problem
 
 In Indian colleges the game is chits in a bowl, a week of secret gifts and a reveal at the Christmas party ([Deccan Herald, 2012](https://www.deccanherald.com/india/karnataka/bengaluru/a-little-mystery-lot-fun-2379906)). Five years later the same class is spread across Bengaluru, Delhi, Pune and Kochi. There's no bowl, so somebody "just does the draw", and that person knows everything.
 
@@ -75,16 +75,16 @@ Big platforms find this hard too. RedditGifts once matched more than 250,000 peo
 
 The hackathon brief names the hard part: *a valid draw when some pairs are off-limits, then handling a late dropout without revealing the assignments.* We treat each of those as a theorem.
 
-| | What goes wrong | How often | What Sorted does | Guarantee |
-|:-:|---|---|---|---|
-| <img src="web/public/assets/emoji/wrapped_gift_3d.png" width="28" alt=""> | Someone draws their own name | 63% of honest hat draws (1 − 1/e) | Uniform rejection sampling with a CSPRNG, about 2.7 tries | Lean checker `Santa.check_iff` |
-| <img src="web/public/assets/emoji/balance_scale_3d.png" width="28" alt=""> | Family rules make it impossible | Can happen with only 3 people | Names the stuck group ("Asha and Bilal can only give to Chitra") | Lean `Santa.checkHall_sound` (Hall's theorem, easy half) |
-| <img src="web/public/assets/emoji/airplane_3d.png" width="28" alt=""> | Someone drops out after the draw | Every year | Whoever drew them inherits their giftee; one card changes | Lean `Santa.Dropout.splice_valid` |
-| <img src="web/public/assets/emoji/detective_3d.png" width="28" alt=""> | The organiser peeks | Always possible with paper or a spreadsheet | KMS-sealed per giver; Cedar authorises every read | Cedar Analysis: policy ≡ "only the giver reads" |
+| What goes wrong | How often | What Sorted does | Guarantee |
+|---|---|---|---|
+| Someone draws their own name | 63% of honest hat draws (1 − 1/e) | Uniform rejection sampling with a CSPRNG, about 2.7 tries | Lean checker `Santa.check_iff` |
+| Family rules make it impossible | Can happen with only 3 people | Names the stuck group ("Asha and Bilal can only give to Chitra") | Lean `Santa.checkHall_sound` (Hall's theorem, easy half) |
+| Someone drops out after the draw | Every year | Whoever drew them inherits their giftee; one card changes | Lean `Santa.Dropout.splice_valid` |
+| The organiser peeks | Always possible with paper or a spreadsheet | KMS-sealed per giver; Cedar authorises every read | Cedar Analysis: policy ≡ "only the giver reads" |
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/puzzle_piece_3d.png" width="30" align="top" alt=""> Proven fair: Lean 4
+## <img src="web/public/assets/aws/AWSLambda.svg" width="30" align="top" alt="AWS Lambda"> Proven fair: Lean 4
 
 `proofs/` is a plain Lean 4 project with no Mathlib, so `lake build` finishes in seconds.
 
@@ -142,7 +142,7 @@ flowchart LR
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/shield_3d.png" width="30" align="top" alt=""> Proven private: Cedar and AWS
+## <img src="docs/img/cedar.svg" height="30" align="top" alt="Cedar"> <img src="web/public/assets/aws/AmazonVerifiedPermissions.svg" width="30" align="top" alt="Amazon Verified Permissions"> <img src="web/public/assets/aws/AWSKeyManagementService.svg" width="30" align="top" alt="AWS KMS"> Proven private: Cedar and AWS
 
 - **AWS KMS** encrypts each assignment, with the giver's email as the **encryption context**. The draw stays sealed even while it moves between Step Functions states.
 - **Amazon Verified Permissions** decides every read, using the Cedar policies in [`backend/policies/santa.cedar`](backend/policies/santa.cedar):
@@ -189,7 +189,7 @@ sequenceDiagram
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/cloud_3d.png" width="30" align="top" alt=""> Built on AWS
+## <img src="web/public/assets/aws/AmazonAPIGateway.svg" width="30" align="top" alt=""> <img src="web/public/assets/aws/AmazonDynamoDB.svg" width="30" align="top" alt=""> Built on AWS
 
 Everything is serverless and deployed from one SAM template, [`backend/template.yaml`](backend/template.yaml), in `ap-south-1` (Mumbai).
 
@@ -243,7 +243,7 @@ stateDiagram-v2
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/christmas_tree_3d.png" width="30" align="top" alt=""> A look around
+## <img src="web/public/assets/aws/AWSAmplify.svg" width="30" align="top" alt=""> A look around
 
 <table>
   <tr>
@@ -257,17 +257,17 @@ stateDiagram-v2
   </tr>
   <tr>
     <td><img src="docs/img/landing-private.jpg" alt="The privacy section: Cedar policies next to a live 403 response"><br><sub><b>No peeking.</b> The Cedar policies and the 403 they produce.</sub></td>
-    <td><img src="docs/img/tech.jpg" alt="The Technical breakdown page with a sticky table of contents"><br><sub><b>Technical breakdown.</b> One page covering sampling, proofs, sealing, data model and limits, each linked to its file.</sub></td>
+    <td><img src="docs/img/tech.jpg" alt="The Technical breakdown page with a sticky table of contents"><br><sub><b>Technical breakdown.</b> One page covering sampling, proofs, sealing, data model and judge mode, each linked to its file.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/img/app-new.jpg" alt="The New exchange page: 'Fill the bowl.' on a cranberry band with gift and card-box illustrations"><br><sub><b>Fill the bowl.</b> Starting an exchange: budget, date, friends and family rules.</sub></td>
+    <td><img src="docs/img/app-new.jpg" alt="Step 3 of the onboarding: adding friends, with a live handwritten invitation preview"><br><sub><b>Fill the bowl.</b> Five-step onboarding: name, budget and day, friends, family rules, then wrap it up, with a handwritten invitation that fills in as you go.</sub></td>
     <td><img src="docs/img/landing-aws.jpg" alt="The AWS section: ten service cards with official architecture icons"><br><sub><b>Lean all the way down.</b> The ten AWS services, each with its role.</sub></td>
   </tr>
 </table>
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/card_file_box_3d.png" width="30" align="top" alt=""> What's in the repo
+## What's in the repo
 
 ```text
 proofs/                 Lean 4 project (no Mathlib)
@@ -285,7 +285,7 @@ web/                    Vite + React 19 + Salt design system
 docs/                   video script, README images
 ```
 
-## <img src="web/public/assets/emoji/hot_beverage_3d.png" width="30" align="top" alt=""> Run it yourself
+## <img src="web/public/assets/aws/AWSCloudFormation.svg" width="30" align="top" alt="AWS CloudFormation"> Run it yourself
 
 ```bash
 # 1. Proofs and the verified checker
@@ -302,14 +302,7 @@ cd ../web && npm i && npm run build   # put ApiUrl, Region, UserPoolClientId in 
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/candle_3d.png" width="30" align="top" alt=""> Honest limits
-
-- **Trust model.** Whoever controls the AWS account can change policies or use the KMS key. The guarantee is that the *organiser role inside the app* can't read the draw, and that the policy is proven to say so. A fully trustless Secret Santa needs cryptographic protocols ([Mauw, Radomirović & Ryan](https://link.springer.com/chapter/10.1007/978-3-662-45921-8_26); [ZK Secret Santa, 2025](https://arxiv.org/pdf/2501.06515)).
-- **The splice leaks a little.** The person who inherits learns who the dropout was buying for. Pocket re-draws avoid that, at the cost of changing more cards.
-- **Uniformity isn't proven in Lean.** Rejection sampling is uniform over valid draws by construction. Heavily constrained groups fall back to a randomised matching, which is valid but not uniform. Exact uniform sampling of constrained draws is #P-hard in general, because it means counting perfect matchings ([Valiant, 1979](https://sites.math.washington.edu/~billey/colombia/references/valiant.permanent.1979pdf.pdf)).
-- **Email confirmation is skipped.** A Cognito pre-sign-up trigger auto-confirms emails so the demo works without SES production access.
-
-## <img src="web/public/assets/emoji/crystal_ball_3d.png" width="30" align="top" alt=""> Prior art
+## Prior art
 
 - Liberti & Raimondi, *The Secret Santa Problem* (AAIM 2008)
 - Mauw, Radomirović & Ryan, *Security Protocols for Secret Santa* (LNCS 7061)
@@ -318,17 +311,15 @@ cd ../web && npm i && npm run build   # put ApiUrl, Region, UserPoolClientId in 
 
 <p align="center"><img src="docs/img/divider.svg" width="100%" alt=""></p>
 
-## <img src="web/public/assets/emoji/ribbon_3d.png" width="30" align="top" alt=""> Standing on the shoulders of giants
-
-Almost nothing visual here was drawn from scratch. These are the open projects Sorted is built from:
+## Credits and licences
 
 | Project | Licence | Used for |
 |---|---|---|
 | [Lean 4](https://lean-lang.org) | Apache-2.0 | The proofs and the `santa-check` binary |
 | [Cedar, cedar-spec and Cedar Analysis](https://github.com/cedar-policy) · [cvc5](https://cvc5.github.io) | Apache-2.0 · BSD-3 | Authorisation policies and their proof |
 | [Salt design system](https://www.saltdesignsystem.com) by J.P. Morgan | Apache-2.0 | Every component, the light and dark themes, layout and icons |
-| [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft | MIT | Every illustration, on the site and in this README |
-| [aws-icons](https://github.com/MKAbuMattar/aws-icons) | MIT | The official AWS architecture service icons |
+| [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft | MIT | Every illustration on the site |
+| [aws-icons](https://github.com/MKAbuMattar/aws-icons) | MIT | The official AWS architecture service icons, on the site and in this README |
 | [Shiki](https://shiki.style) with the official Lean 4 grammar and [Cedar grammar](https://github.com/cedar-policy/vscode-cedar) | MIT · Apache-2.0 | Code highlighting |
 | [Motion](https://motion.dev) | MIT | Scroll-linked and layout animations |
 | [liquid-glass-react](https://github.com/rdev/liquid-glass-react) | MIT | The liquid-glass navigation bar |
@@ -338,12 +329,15 @@ Almost nothing visual here was drawn from scratch. These are the open projects S
 | React, Vite · AWS SDK for JavaScript v3 | MIT · Apache-2.0 | The app and its AWS calls |
 | [shields.io](https://shields.io) · [Mermaid](https://mermaid.js.org) | CC0 · MIT | Badges and diagrams in this README |
 
-The gift-box logo and the ribbon divider are our own drawings. The orange swoosh is a nod to AWS; it is not the AWS logo, which AWS's trademark guidelines say must not be altered or combined with other marks.
+The Cedar logo is from [cedar-policy/cedar](https://github.com/cedar-policy/cedar) (Apache-2.0). The gift-box logo and the ribbon divider are our own drawings. The orange swoosh is a nod to AWS; it is not the AWS logo, which AWS's trademark guidelines say must not be altered or combined with other marks.
 
 **AI tools used:** Claude Code (Anthropic) helped with research, the Lean proofs, the backend, the web app and this writeup. The team reviewed and ran all of the code.
 
-<p align="center">
-  <img src="web/public/assets/emoji/santa_claus_3d.png" width="56" alt=""><br>
-  <b>Team:</b> Achu (build) · Aryan Kudwa (demo video)<br>
-  <sub>Licence: MIT</sub>
-</p>
+## Team
+
+| Name | LinkedIn | Website |
+|---|---|---|
+| **Achyuth Jayadevan** | [<img alt="LinkedIn: achyuthjayadevan" src="https://img.shields.io/badge/LinkedIn-achyuthjayadevan-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/achyuthjayadevan/) | [<img alt="achyuth.dev" src="https://img.shields.io/badge/achyuth.dev-visit-b3261e?style=for-the-badge&logo=googlechrome&logoColor=white">](https://achyuth.dev/) |
+| **Aryan Kudva** | [<img alt="LinkedIn: aryan-kudva" src="https://img.shields.io/badge/LinkedIn-aryan--kudva-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white">](https://www.linkedin.com/in/aryan-kudva) | [<img alt="aryankudva.com" src="https://img.shields.io/badge/aryankudva.com-visit-1f4d3a?style=for-the-badge&logo=googlechrome&logoColor=white">](https://www.aryankudva.com/) |
+
+<p align="center"><sub>Licence: MIT</sub></p>

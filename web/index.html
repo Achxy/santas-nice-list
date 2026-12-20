@@ -5,7 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sorted — Secret Santa, proven fair</title>
     <meta name="description" content="A Secret Santa for friends in different cities. The draw is checked by a Lean 4 proof, and nobody, not even the organiser, can peek." />
+    <meta name="theme-color" content="#b3261e" />
     <link rel="icon" href="/assets/emoji/wrapped_gift_3d.png" />
+    <link rel="preload" href="/fonts/open-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Set the colour mode before first paint, so there is no white flash in dark mode.
+      (function () { var m = localStorage.getItem("sorted.mode2") || "dark"; document.documentElement.dataset.mode = m; document.documentElement.style.colorScheme = m; })();
+    </script>
+    <style>
+      html { background: #101217; } html[data-mode="light"] { background: #f5f3ee; }
+      body { margin: 0; }
+      #root:empty { min-height: 100vh; background: #b3261e; }
+      html:not([data-route=""]) #root:empty { background: transparent; }
+    </style>
+    <script>document.documentElement.dataset.route = location.hash.replace(/^#\/?/, "").split("/")[0];</script>
   </head>
   <body>
     <div id="root"></div>
