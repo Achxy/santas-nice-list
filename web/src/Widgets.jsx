@@ -1,169 +1,185 @@
-import { useMemo, useState } from "react";
-import { CycleRing } from "./Rough.jsx";
+import { useEffect, useMemo, useState } from "react";
+import { Banner, BannerContent, Button, Card, Checkbox, CheckboxGroup, FlexLayout, GridLayout, StackLayout, Tag, Text, Label, LinearProgress } from "@salt-ds/core";
+import { RefreshIcon } from "@salt-ds/icons";
 import { allowed, hallViolator, shuffle, drawValid } from "./santa.js";
+import cedarGrammar from "./grammars/cedar.tmLanguage.json";
+import { useMode } from "./main.jsx";
 
 export const E = (n) => `/assets/emoji/${n}_3d.png`;
 const FRIENDS = ["Achu", "Aryan", "Meera", "Kabir", "Diya", "Rohan", "Anjali", "Farhan"];
 
-export function HatWidget() {
-  const [f, setF] = useState(null);
-  const [tally, setTally] = useState({ tries: 0, fails: 0 });
-  const pull = () => {
-    const p = shuffle([...FRIENDS.keys()]);
-    const bad = p.some((r, i) => r === i);
-    setF(p); setTally((t) => ({ tries: t.tries + 1, fails: t.fails + (bad ? 1 : 0) }));
-  };
-  const pull100 = () => {
-    let fails = 0;
-    for (let k = 0; k < 100; k++) { const p = shuffle([...FRIENDS.keys()]); if (p.some((r, i) => r === i)) fails++; }
-    setTally((t) => ({ tries: t.tries + 100, fails: t.fails + fails }));
-  };
-  const rate = tally.tries ? (100 * tally.fails) / tally.tries : 0;
+/* ── Code blocks: Shiki (MIT) with the official Lean 4 grammar and the official Cedar grammar (cedar-policy/vscode-cedar, Apache-2.0) ── */
+let hl;
+async function highlighter() {
+  if (!hl) hl = import("shiki").then(async ({ createHighlighter }) => createHighlighter({ themes: ["github-light-default", "github-dark-default"], langs: ["lean4", "json", { ...cedarGrammar, name: "cedar" }] }));
+  return hl;
+}
+export function Code({ code, lang, title }) {
+  const [mode] = useMode();
+  const [html, setHtml] = useState("");
+  useEffect(() => {
+    let on = true;
+    highlighter().then((h) => on && setHtml(h.codeToHtml(code, { lang, theme: mode === "dark" ? "github-dark-default" : "github-light-default" })));
+    return () => { on = false; };
+  }, [code, lang, mode]);
   return (
-    <div className="card">
-      <h4>Pull eight chits from the hat</h4>
-      <div className="hint">A red card means someone drew their own name, so the whole draw is void.</div>
-      <div className="hat">
-        {FRIENDS.map((n, i) => (
-          <div key={n} className={`pair ${f && f[i] === i ? "bad" : ""}`}>
-            <div>{n}</div><div className="hint">gives to</div><div className="to">{f ? FRIENDS[f[i]] : "?"}</div>
-          </div>
-        ))}
-      </div>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <div className="row"><button className="btn small" onClick={pull}>Pull the chits</button><button className="btn small ghost" onClick={pull100}>Pull 100 times</button></div>
-        <div className="mono" style={{ fontSize: 13 }}>{tally.fails}/{tally.tries} failed · {rate.toFixed(1)}% <span className="hint">(theory: 63.2%)</span></div>
-      </div>
-      <div className="meter" style={{ marginTop: 12 }}><i style={{ width: `${rate}%` }} /></div>
-    </div>
+    <Card className="codecard" variant="secondary">
+      {title && <Text styleAs="label" color="secondary" className="codetitle">{title}</Text>}
+      {html ? <div className="shiki-wrap" dangerouslySetInnerHTML={{ __html: html }} /> : <pre className="shiki-wrap plain">{code}</pre>}
+    </Card>
   );
 }
 
+export const LEAN = `structure Valid (forb : Fin n → Fin n → Bool) (f : Fin n → Fin n) : Prop where
+  noSelf : ∀ i, f i ≠ i                 -- nobody draws themselves
+  noForb : ∀ i, forb i (f i) = false    -- respects family rules
+  inj    : ∀ i j, f i = f j → i = j     -- one gift each
+
+theorem check_iff : check forb f = true ↔ Valid forb f
+
+theorem checkHall_sound (h : checkHall forb A = true) :
+    ¬ ∃ f, Valid forb f
+
+theorem splice_valid (hno2 : f x ≠ g) (hallow : forb g (f x) = false) :
+    ValidOn (S.erase x) forb (splice f x g)`;
+
+export const CEDAR = `@id("giver-reads-own-assignment")
+permit (principal, action == Santa::Action::"ReadAssignment", resource)
+when { resource.giver == principal };
+
+@id("nobody-else-reads-assignments")
+forbid (principal, action == Santa::Action::"ReadAssignment", resource)
+unless { resource.giver == principal };`;
+
+export const DENY = `{
+  "error": "Denied by Cedar policy",
+  "decision": "DENY",
+  "determiningPolicies": ["nobody-else-reads-assignments"]
+}`;
+
+/* ── Problem one: the hat ── */
+export function HatWidget() {
+  const [f, setF] = useState(null);
+  const [t, setT] = useState({ tries: 0, fails: 0 });
+  const pull = (k) => {
+    let fails = 0, last;
+    for (let i = 0; i < k; i++) { last = shuffle([...FRIENDS.keys()]); if (last.some((r, j) => r === j)) fails++; }
+    setF(last); setT((x) => ({ tries: x.tries + k, fails: x.fails + fails }));
+  };
+  const rate = t.tries ? (100 * t.fails) / t.tries : 0;
+  const bad = f && f.some((r, i) => r === i);
+  return (
+    <Card className="widget">
+      <StackLayout gap={2}>
+        <FlexLayout justify="space-between" align="center" wrap>
+          <Text styleAs="h4">Pull eight chits from a hat</Text>
+          {f && <Tag variant="secondary" category={bad ? 20 : 3}>{bad ? "Void: someone drew themselves" : "Valid draw"}</Tag>}
+        </FlexLayout>
+        <GridLayout columns={{ xs: 2, sm: 4 }} gap={1}>
+          {FRIENDS.map((n, i) => (
+            <div key={n} className={`chit ${f && f[i] === i ? "self" : ""}`}>
+              <Label color="secondary">{n} gives to</Label>
+              <Text styleAs="h4">{f ? FRIENDS[f[i]] : "?"}</Text>
+            </div>
+          ))}
+        </GridLayout>
+        <FlexLayout gap={1} wrap>
+          <Button sentiment="accented" onClick={() => pull(1)}>Pull the chits</Button>
+          <Button appearance="bordered" onClick={() => pull(100)}>Pull 100 times</Button>
+        </FlexLayout>
+        <LinearProgress value={rate} aria-label="Share of failed draws" />
+        <Text color="secondary">{t.tries ? `${t.fails} of ${t.tries} draws failed (${rate.toFixed(1)}%). Theory says 63.2%.` : "Each failed draw means everyone puts their chit back and tries again."}</Text>
+      </StackLayout>
+    </Card>
+  );
+}
+
+/* ── Problem two: family rules and Hall's theorem ── */
 export function HallWidget() {
   const people = ["Asha", "Bilal", "Chitra", "Dev"];
   const rules = [
-    { id: "ab", label: "Asha & Bilal are married", pairs: [[0, 1], [1, 0]] },
-    { id: "ad", label: "Asha & Dev are siblings", pairs: [[0, 3], [3, 0]] },
+    { id: "ab", label: "Asha and Bilal are married", pairs: [[0, 1], [1, 0]] },
+    { id: "ad", label: "Asha and Dev are siblings", pairs: [[0, 3], [3, 0]] },
     { id: "bd", label: "Bilal had Dev last year", pairs: [[1, 3], [3, 1]] },
   ];
-  const [on, setOn] = useState({ ab: true, ad: false, bd: false });
-  const forb = rules.filter((r) => on[r.id]).flatMap((r) => r.pairs);
+  const [on, setOn] = useState(["ab"]);
+  const forb = rules.filter((r) => on.includes(r.id)).flatMap((r) => r.pairs);
   const v = hallViolator(allowed(4, forb));
-  const f = useMemo(() => (v ? null : drawValid(4, forb)), [JSON.stringify(forb)]);
+  const f = useMemo(() => (v ? null : drawValid(4, forb)), [on.join()]);
   return (
-    <div className="card">
-      <h4>Add the family rules</h4>
-      <div className="chips" style={{ margin: "12px 0 18px" }}>
-        {rules.map((r) => (
-          <label key={r.id} className="chip" style={{ cursor: "pointer", borderColor: on[r.id] ? "var(--ink)" : undefined }}>
-            <input type="checkbox" checked={on[r.id]} onChange={() => setOn({ ...on, [r.id]: !on[r.id] })} style={{ width: "auto" }} />{r.label}
-          </label>
-        ))}
-      </div>
-      {v ? (
-        <div className="deny">
-          <b>No valid draw exists.</b><br />
-          {v.givers.map((g) => people[g]).join(" and ")} can only give to {v.recips.length ? v.recips.map((r) => people[r]).join(" and ") : "nobody"}:{" "}
-          {v.givers.length} people, {v.recips.length} option{v.recips.length === 1 ? "" : "s"}.<br />
-          <span style={{ opacity: .8 }}>Certificate checked by <b>Santa.checkHall_sound</b></span>
-        </div>
-      ) : (
-        <div className="allow">
-          <b>A valid draw exists.</b> One of them: {f && f.map((r, i) => `${people[i]} → ${people[r]}`).join(", ")}<br />
-          <span style={{ opacity: .8 }}>Accepted by <b>Santa.check</b>, proven sound and complete</span>
-        </div>
-      )}
-    </div>
+    <Card className="widget">
+      <StackLayout gap={2}>
+        <Text styleAs="h4">Add the family rules</Text>
+        <CheckboxGroup checkedValues={on} onChange={(e) => { const x = e.target.value; setOn(on.includes(x) ? on.filter((y) => y !== x) : [...on, x]); }}>
+          {rules.map((r) => <Checkbox key={r.id} value={r.id} label={r.label} />)}
+        </CheckboxGroup>
+        {v ? (
+          <Banner status="error"><BannerContent>
+            <Text><strong>No valid draw exists.</strong> {v.givers.map((g) => people[g]).join(" and ")} can only give to {v.recips.length ? v.recips.map((r) => people[r]).join(" and ") : "nobody"}. Certificate checked by <code>Santa.checkHall_sound</code>.</Text>
+          </BannerContent></Banner>
+        ) : (
+          <Banner status="success"><BannerContent>
+            <Text><strong>A valid draw exists.</strong> For example {f && f.map((r, i) => `${people[i]} → ${people[r]}`).join(", ")}. Accepted by <code>Santa.check</code>.</Text>
+          </BannerContent></Banner>
+        )}
+      </StackLayout>
+    </Card>
   );
 }
 
-export function SpliceWidget() {
-  const names = ["Achu", "Meera", "Kabir", "Diya", "Rohan", "Anjali"];
-  const [f, setF] = useState([2, 0, 1, 5, 3, 4]); // two 3-cycles
-  const [gone, setGone] = useState([]);
-  const [msg, setMsg] = useState("Tap a name to make them drop out on 23 December.");
-  const [hl, setHl] = useState([]);
-  const pick = (x) => {
-    if (gone.includes(x)) return;
-    const alive = names.map((_, i) => i).filter((i) => !gone.includes(i));
-    if (alive.length <= 3) { setMsg("Three people left. That's the minimum, so start a fresh draw."); return; }
-    const g = f.findIndex((to, i) => to === x && !gone.includes(i));
-    const fx = f[x];
-    const nf = [...f];
-    if (fx !== g) {
-      nf[g] = fx; nf[x] = null;
-      setF(nf); setGone([...gone, x]); setHl([g]);
-      setMsg(`${names[x]} is out. ${names[g]} quietly takes over ${names[x]}'s giftee. One person's card changes, nobody else learns anything. (Santa.Dropout.splice_valid)`);
-    } else {
-      // two-cycle: g would draw themselves → pocket re-draw with one more person
-      const others = alive.filter((i) => i !== x && i !== g);
-      const h = others[0];
-      nf[g] = f[h]; nf[h] = g; nf[x] = null;
-      setF(nf); setGone([...gone, x]); setHl([g, h]);
-      setMsg(`${names[x]} and ${names[g]} were drawing each other, so a splice would make ${names[g]} draw themselves (Santa.Dropout.splice_twoCycle_fails). Sorted re-draws a pocket of two people instead, and Lean checks the result.`);
-    }
-  };
-  const reset = () => { setF([2, 0, 1, 5, 3, 4]); setGone([]); setHl([]); setMsg("Tap a name to make them drop out on 23 December."); };
+/* ── Problem three: dropout splice, drawn as a ring ── */
+function Ring({ names, f, gone, hl, onPick }) {
+  const S = 360, R = 130, c = S / 2;
+  const P = names.map((_, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / names.length; return [c + R * Math.cos(a), c + R * Math.sin(a)]; });
   return (
-    <div className="card">
-      <h4>A friend drops out after the draw</h4>
-      <CycleRing names={names} f={f} gone={gone} highlight={hl} onPick={pick} size={400} />
-      <p className="hint" style={{ minHeight: 64 }}>{msg}</p>
-      <div className="row"><button className="btn small ghost" onClick={reset}>Reset</button>
-        <button className="btn small ghost" onClick={() => { reset(); setTimeout(() => setF([1, 0, 3, 2, 5, 4]), 0); }}>Try pairs that swap</button></div>
-      <p className="hint" style={{ marginTop: 10 }}>This picture is only for the explainer. In the real app the arrows stay sealed in AWS KMS.</p>
-    </div>
-  );
-}
-
-export const LEAN_HTML = `<span class="c">-- proofs/SantaProofs/Draw.lean</span>
-<span class="k">structure</span> <span class="t">Valid</span> (forb : Fin n → Fin n → Bool) (f : Fin n → Fin n) : Prop <span class="k">where</span>
-  noSelf : ∀ i, f i ≠ i                 <span class="c">-- nobody draws themselves</span>
-  noForb : ∀ i, forb i (f i) = false    <span class="c">-- respects family rules</span>
-  inj    : ∀ i j, f i = f j → i = j     <span class="c">-- one gift each</span>
-
-<span class="k">theorem</span> <span class="t">check_iff</span> : check forb f = true ↔ Valid forb f
-
-<span class="k">theorem</span> <span class="t">checkHall_sound</span> (h : checkHall forb A = true) :
-    ¬ ∃ f, Valid forb f
-
-<span class="c">-- proofs/SantaProofs/Dropout.lean</span>
-<span class="k">theorem</span> <span class="t">splice_valid</span> … (hno2 : f x ≠ g) (hallow : forb g (f x) = false) :
-    ValidOn (S.erase x) forb (splice f x g)`;
-export function Code({ html }) { return <pre className="code" dangerouslySetInnerHTML={{ __html: html }} />; }
-
-export const CEDAR = `<span class="c">// backend/policies/santa.cedar, enforced by Amazon Verified Permissions</span>
-<span class="k">permit</span> (principal, action == Santa::Action::<span class="s">"ReadAssignment"</span>, resource)
-<span class="k">when</span>   { resource.giver == principal };
-
-<span class="k">forbid</span> (principal, action == Santa::Action::<span class="s">"ReadAssignment"</span>, resource)
-<span class="k">unless</span> { resource.giver == principal };   <span class="c">// organiser included</span>`;
-
-export function Arch() {
-  const box = (x, y, w, h, t, s, c = "#efe6d2") => (
-    <g key={t}>
-      <rect x={x} y={y} width={w} height={h} rx="14" fill="none" stroke={c} strokeWidth="1.4" strokeDasharray={c === "#efe6d2" ? "" : "5 5"} />
-      <text x={x + 16} y={y + 30} fill={c} style={{ font: "500 16px Inter Variable, sans-serif" }}>{t}</text>
-      <text x={x + 16} y={y + 52} fill="#a79f8a" style={{ font: "12px JetBrains Mono, monospace" }}>{s}</text>
-    </g>
-  );
-  const arrow = (x1, y1, x2, y2) => <line key={`${x1}${y1}${x2}${y2}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#a79f8a" strokeWidth="1.2" markerEnd="url(#ah)" />;
-  return (
-    <svg viewBox="0 0 1080 430" role="img" aria-label="Architecture diagram">
-      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a79f8a" /></marker></defs>
-      {box(20, 40, 200, 74, "Browser", "React · rough.js")}
-      {box(20, 170, 200, 74, "Amazon Cognito", "sign-in · JWT")}
-      {box(290, 40, 220, 74, "Amazon API Gateway", "HTTP API · JWT auth")}
-      {box(290, 170, 220, 74, "AWS Lambda", "api handler (Node 22)")}
-      {box(580, 40, 230, 74, "Verified Permissions", "Cedar: who may read")}
-      {box(580, 170, 230, 74, "AWS Step Functions", "Express draw workflow")}
-      {box(580, 300, 230, 74, "Lean 4 checker", "native binary in Lambda", "#f2a37d")}
-      {box(870, 40, 190, 74, "AWS KMS", "seal per giver")}
-      {box(870, 170, 190, 74, "Amazon DynamoDB", "groups · sealed boxes")}
-      {box(870, 300, 190, 74, "AWS Amplify", "hosting · CDN")}
-      {arrow(220, 77, 288, 77)}{arrow(120, 114, 120, 168)}{arrow(400, 114, 400, 168)}{arrow(510, 190, 578, 90)}
-      {arrow(510, 207, 578, 207)}{arrow(695, 244, 695, 298)}{arrow(810, 195, 868, 90)}{arrow(810, 207, 868, 207)}
+    <svg viewBox={`0 0 ${S} ${S}`} className="ring" role="img" aria-label="Who gives to whom">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" className="arrhead" /></marker></defs>
+      {f.map((to, i) => {
+        if (to == null || gone.includes(i)) return null;
+        const [x1, y1] = P[i], [x2, y2] = P[to], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = 30 / L;
+        const mx = (x1 + x2) / 2 - dy * 0.18, my = (y1 + y2) / 2 + dx * 0.18;
+        return <path key={i} className={`edge ${hl.includes(i) ? "hot" : ""}`} d={`M${x1 + dx * k},${y1 + dy * k} Q${mx},${my} ${x2 - dx * k},${y2 - dy * k}`} markerEnd="url(#arr)" />;
+      })}
+      {names.map((n, i) => (
+        <g key={n} className={`node ${gone.includes(i) ? "gone" : ""} ${hl.includes(i) ? "hot" : ""}`} onClick={() => onPick(i)} tabIndex={0} role="button" aria-label={`${n} drops out`} onKeyDown={(e) => e.key === "Enter" && onPick(i)}>
+          <circle cx={P[i][0]} cy={P[i][1]} r="26" /><text x={P[i][0]} y={P[i][1] + 5} textAnchor="middle">{n}</text>
+        </g>
+      ))}
     </svg>
   );
 }
-
+export function SpliceWidget() {
+  const names = ["Achu", "Meera", "Kabir", "Diya", "Rohan", "Anjali"];
+  const start = [2, 0, 1, 5, 3, 4];
+  const [f, setF] = useState(start), [gone, setGone] = useState([]), [hl, setHl] = useState([]);
+  const [msg, setMsg] = useState({ s: "info", t: "Tap a name to make them drop out on 23 December." });
+  const pick = (x) => {
+    if (gone.includes(x)) return;
+    const alive = names.map((_, i) => i).filter((i) => !gone.includes(i));
+    if (alive.length <= 3) return setMsg({ s: "warning", t: "Three people left. That's the minimum, so start a fresh draw." });
+    const g = f.findIndex((to, i) => to === x && !gone.includes(i)), fx = f[x], nf = [...f];
+    if (fx !== g) {
+      nf[g] = fx; nf[x] = null; setF(nf); setGone([...gone, x]); setHl([g]);
+      setMsg({ s: "success", t: `${names[x]} is out. ${names[g]} takes over ${names[x]}'s giftee. One card changes and nobody else learns anything (Santa.Dropout.splice_valid).` });
+    } else {
+      const h = alive.filter((i) => i !== x && i !== g)[0];
+      nf[g] = f[h]; nf[h] = g; nf[x] = null; setF(nf); setGone([...gone, x]); setHl([g, h]);
+      setMsg({ s: "warning", t: `${names[x]} and ${names[g]} were drawing each other, so a splice would make ${names[g]} draw themselves (Santa.Dropout.splice_twoCycle_fails). Sorted re-draws a pocket of two people instead, and Lean checks it.` });
+    }
+  };
+  const reset = (to = start) => { setF(to); setGone([]); setHl([]); setMsg({ s: "info", t: "Tap a name to make them drop out on 23 December." }); };
+  return (
+    <Card className="widget">
+      <StackLayout gap={2}>
+        <Text styleAs="h4">A friend drops out after the draw</Text>
+        <Ring names={names} f={f} gone={gone} hl={hl} onPick={pick} />
+        <Banner status={msg.s}><BannerContent><Text>{msg.t}</Text></BannerContent></Banner>
+        <FlexLayout gap={1} wrap>
+          <Button appearance="bordered" onClick={() => reset()}><RefreshIcon aria-hidden /> Reset</Button>
+          <Button appearance="transparent" onClick={() => reset([1, 0, 3, 2, 5, 4])}>Try pairs that swap</Button>
+        </FlexLayout>
+        <Text styleAs="label" color="secondary">This picture is only for the explainer. In the real app the arrows stay sealed in AWS KMS.</Text>
+      </StackLayout>
+    </Card>
+  );
+}

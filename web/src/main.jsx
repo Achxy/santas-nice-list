@@ -1,18 +1,27 @@
-import "@fontsource/instrument-serif/400.css";
-import "@fontsource/instrument-serif/400-italic.css";
-import "@fontsource-variable/inter";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/caveat/500.css";
+import "@fontsource/open-sans/300.css";
+import "@fontsource/open-sans/400.css";
+import "@fontsource/open-sans/500.css";
+import "@fontsource/open-sans/600.css";
+import "@fontsource/open-sans/700.css";
+import "@fontsource/open-sans/800.css";
+import "@fontsource/pt-mono/400.css";
+import "@salt-ds/theme/index.css";
+import "@salt-ds/theme/css/theme-next.css";
 import "./styles.css";
 import { createRoot } from "react-dom/client";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { SaltProviderNext } from "@salt-ds/core";
 import Landing from "./Landing.jsx";
 import AppShell from "./AppShell.jsx";
+
+// J.P. Morgan's Salt design system (Apache-2.0), "next" theme with open fonts only.
+const ModeCtx = createContext(["light", () => {}]);
+export const useMode = () => useContext(ModeCtx);
 
 function useHash() {
   const [h, setH] = useState(location.hash);
   useEffect(() => {
-    const on = () => { setH(location.hash); window.scrollTo(0, 0); };
+    const on = () => { setH(location.hash); if (!location.hash.startsWith("#s-")) window.scrollTo(0, 0); };
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
@@ -21,6 +30,14 @@ function useHash() {
 
 function Root() {
   const h = useHash();
-  return h.startsWith("#/app") ? <AppShell hash={h} /> : <Landing />;
+  const [mode, setMode] = useState(localStorage.getItem("sorted.mode") || "light");
+  useEffect(() => { localStorage.setItem("sorted.mode", mode); document.documentElement.dataset.mode = mode; }, [mode]);
+  return (
+    <SaltProviderNext mode={mode} accent="teal" corner="rounded" headingFont="Open Sans" actionFont="Open Sans" density={h.startsWith("#/app") ? "medium" : "low"}>
+      <ModeCtx.Provider value={[mode, setMode]}>
+        {h.startsWith("#/app") ? <AppShell hash={h} /> : <Landing />}
+      </ModeCtx.Provider>
+    </SaltProviderNext>
+  );
 }
 createRoot(document.getElementById("root")).render(<Root />);

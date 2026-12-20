@@ -128,13 +128,11 @@ Liberti & Raimondi, *The Secret Santa Problem* (AAIM 2008) · Mauw, Radomirović
 
 - [Lean 4](https://lean-lang.org) (Apache-2.0) · [Cedar and cedar-spec / Cedar Analysis](https://github.com/cedar-policy) (Apache-2.0) · [cvc5](https://cvc5.github.io) (BSD-3)
 - [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT): every illustration
-- [rough.js](https://roughjs.com) (MIT): hand-drawn diagrams, the look popularised by Excalidraw
-- [three.js](https://threejs.org) (MIT): the hero scene of procedural gift boxes (built from primitives at runtime, no downloaded models)
-- [GSAP + ScrollTrigger](https://gsap.com) (GSAP standard "no charge" licence): scroll-driven animation, pinned horizontal story, stacked cards
-- [Lenis](https://github.com/darkroomengineering/lenis) (MIT): smooth scrolling
-- [SplitType](https://github.com/lukePeavey/SplitType) (MIT): split-letter headline reveals
-- Design patterns (preloader curtain, velocity marquee, sticky stacked cards, giant footer wordmark) are common motion idioms implemented from scratch with the libraries above; no site was copied
-- Fonts via Fontsource (SIL OFL): Instrument Serif, Inter, JetBrains Mono, Caveat
+- [Salt design system](https://www.saltdesignsystem.com) by J.P. Morgan (Apache-2.0): every component, the theme (light and dark), layout and icons
+- [Shiki](https://shiki.style) (MIT) with the official Lean 4 grammar and the official [Cedar grammar](https://github.com/cedar-policy/vscode-cedar) (Apache-2.0): code highlighting
+- [aws-icons](https://github.com/MKAbuMattar/aws-icons) (MIT): the official AWS architecture service icons
+- [Motion](https://motion.dev) (MIT): scroll-in and float animations
+- Open Sans and PT Mono (OFL), the open fonts Salt ships with
 - React, Vite (MIT) · AWS SDK for JavaScript v3 (Apache-2.0)
 
 **AI tools used:** Claude Code (Anthropic) helped with research, the Lean proofs, the backend, the web app and this writeup. All code was reviewed and run by the team.
